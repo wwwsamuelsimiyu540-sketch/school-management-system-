@@ -64,3 +64,9 @@ Only levels registered for a school appear in its grade options. Classes and str
 ## Verification note
 
 The JavaScript validator checks that inline code parses, and GitHub Pages builds the site. Both must pass, but production readiness also requires signing in with each role and testing database writes, RLS isolation, marks submission, fee balances and report outputs against real school data.
+
+## Student identification and school services
+
+- The administrator has a dedicated **Student ID Cards** service as well as the student register shortcut. It filters cards by grade, stream or individual learner and produces print-ready front/back cards with the school logo, admission number, learner name, class, optional student photo and optional parent/guardian contact.
+- Cards use the existing school-scoped student records and admission numbers; no separate ID-card table or database migration is required. The browser print dialog can print physical cards or save them as PDF. Pop-ups must be allowed for the print window.
+- Other school services remain separated by role: administrators manage student/staff records, classes, subjects, attendance, examinations and academic reports; teachers manage assigned learning and assessment; bursars manage finance; librarians manage circulation; parents and students see only linked/own records.
