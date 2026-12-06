@@ -1352,6 +1352,7 @@ document.addEventListener('click',async e=>{
  if(reviewAction){
   if(profile?.role!=='administrator')return alert('Only the school administrator can approve examination marks.');
   const action=reviewAction.dataset.examReview,examId=reviewAction.dataset.examId,grade=reviewAction.dataset.grade,stream=reviewAction.dataset.stream,subjectId=reviewAction.dataset.subjectId,learningArea=reviewAction.dataset.learningArea;
+  const subjectLabel=(data.subjects||[]).find(x=>String(x.id)===String(subjectId))?.name||'subject';
   const groupMarks=(data.marks||[]).filter(m=>m.status==='submitted'&&String(m.exam_id)===String(examId)&&String(m.subject_id)===String(subjectId)&&(data.students||[]).some(st=>String(st.id)===String(m.student_id)&&st.grade===grade&&String(st.stream||'')===String(stream)));
   if(!groupMarks.length)return alert('No submitted marks remain in this group. Refresh the Examination Centre.');
   const control=(data.examControls||[]).find(x=>String(x.exam_id)===String(examId));
@@ -1379,7 +1380,7 @@ document.addEventListener('click',async e=>{
    const moderationPayload={school_id:sid(),assessment_type:'exam_marks',assessment_id:examId,grade,stream,learning_area:learningArea,moderation_status:action==='approve'?'approved':'returned',notes:note||null,moderator_id:user.id,reviewed_at:new Date().toISOString(),created_by:user.id};
    const saved=lookup.data?await sb.from('school_assessment_moderation').update(moderationPayload).eq('id',lookup.data.id):await sb.from('school_assessment_moderation').insert(moderationPayload);
    if(saved.error)throw saved.error;
-   const auditLog=await sb.from('school_admin_audit_log').insert({school_id:sid(),actor_id:user.id,action:'exam_marks_'+(action==='approve'?'approved':'returned'),entity_type:'school_assessment_moderation',entity_id:lookup.data?.id||null,summary:(action==='approve'?'Approved':'Returned')+' '+learningArea+' marks for '+grade+' '+stream,details:{exam_id:examId,grade,stream,subject_id:subjectId,notes:note}});if(auditLog.error)console.warn('Examination moderation audit log could not be saved:',auditLog.error.message);
+   const auditLog=await sb.from('school_admin_audit_log').insert({school_id:sid(),actor_id:user.id,action:'exam_marks_'+(action==='approve'?'approved':'returned'),entity_type:'school_assessment_moderation',entity_id:lookup.data?.id||null,summary:(action==='approve'?'Approved':'Returned')+' '+subjectLabel+' marks for '+grade+' '+stream,details:{exam_id:examId,grade,stream,subject_id:subjectId,notes:note}});if(auditLog.error)console.warn('Examination moderation audit log could not be saved:',auditLog.error.message);
    await go('Examinations');
   }catch(err){alert('Could not '+(action==='approve'?'approve':'return')+' marks: '+(err.message||String(err)));reviewAction.disabled=false}
   return;
