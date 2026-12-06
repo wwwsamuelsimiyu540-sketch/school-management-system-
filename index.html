@@ -1285,7 +1285,7 @@ document.addEventListener('click',async e=>{
   const set=(name,value)=>{const el=form.elements.namedItem(name);if(el)el.value=value??''};
   set('student_edit_id',st.id);set('admission_mode','manual');set('admission_no',st.admission_no||'');set('full_name',st.full_name||'');set('grade',st.grade||'');set('parent_name',st.parent_name||'');set('parent_phone',st.parent_phone||'');set('parent_email',st.parent_email||'');set('parent_relationship',st.parent_relationship||'');set('parent_address',st.parent_address||'');set('date_of_birth',st.date_of_birth||'');set('gender',st.gender||'');set('birth_certificate_no',st.birth_certificate_no||'');set('nationality',st.nationality||'Kenyan');set('previous_school',st.previous_school||'');set('admission_date',st.admission_date||'');set('admission_category',st.admission_category||'new');set('photo_url',st.photo_url||'');
   const mode=$('studentAdmissionMode'),number=$('studentAdmissionNo');if(mode)mode.value='manual';if(number)number.readOnly=false;
-  if(typeof syncStudentStreams==='function')syncStudentStreams();const stream=$('ss');if(stream)stream.value=st.stream||'';
+  const gradeControl=$('sg');if(gradeControl){gradeControl.value=st.grade||'';gradeControl.dispatchEvent(new Event('change',{bubbles:true}))}const stream=$('ss');if(stream){stream.value=st.stream||'';stream.dispatchEvent(new Event('change',{bubbles:true}))}
   const button=form.querySelector('button[type="submit"],button:not([type])');if(button)button.textContent='Update Student';
   let cancel=$('cancelStudentEdit');if(!cancel){cancel=document.createElement('button');cancel.type='button';cancel.id='cancelStudentEdit';cancel.className='secondary';cancel.textContent='Cancel editing';button?.parentElement?.appendChild(cancel);cancel.onclick=()=>{form.reset();set('student_edit_id','');if(button)button.textContent='Register Student';if(number)number.readOnly=true;cancel.remove()}}
   form.scrollIntoView({behavior:'smooth',block:'start'});return;
@@ -1295,7 +1295,7 @@ document.addEventListener('click',async e=>{
   if(!st)return;
   if(!confirm('Delete '+(st.full_name||'this student')+' ('+(st.admission_no||'no admission number')+')? This cannot be undone.'))return;
   del.disabled=true;
-  try{const r=await sb.from('students').delete().eq('id',id).eq('school_id',sid());if(r.error)throw r.error;await loadData();await go('Students')}
+  try{const r=await sb.from('students').delete().eq('id',id).eq('school_id',sid());if(r.error)throw r.error;await go('Students')}
   catch(err){alert('Could not delete this student. The record may have linked marks, attendance, fee or parent records. '+(err.message||String(err)))}
   finally{del.disabled=false}
   return;
