@@ -2,8 +2,8 @@
    Uses the existing authenticated school data and existing Academic Reports page. */
 (function () {
   'use strict';
-  if (typeof academicReports !== 'function') return;
-  const originalAcademicReports = academicReports;
+  if (typeof reports !== 'function') return;
+  const originalReports = reports;
   const pathways = ['STEM', 'Social Sciences', 'Arts & Sports Science'];
   const safe = value => typeof esc === 'function' ? esc(value == null ? '' : String(value)) : String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const getSchoolKey = () => 'msm-report-design-' + String(typeof sid === 'function' ? sid() : 'school');
@@ -17,8 +17,8 @@
   function reportCentreMarkup() {
     const grades = [...new Set(getClasses().map(x => x.grade).concat(getStudents().map(x => x.grade)).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
     const design = loadDesign();
-    return '<section class="panel" id="examPrintCentre"><h2>Examination Reports & Printing Centre</h2>' +
-      '<p class="muted small">Prepare class registers, stream lists and level-specific report cards using the records saved for this school.</p>' +
+    return '<section class="panel" id="examPrintCentre"><h2>Reports & Printout</h2>' +
+      '<p class="muted small">Prepare and print school records from one place. Choose a class, stream or pathway, preview records, then print or export them.</p>' +
       '<div class="fields"><div><label for="epGrade">Grade / class</label><select id="epGrade"><option value="">All available grades</option>'+grades.map(g=>'<option value="'+safe(g)+'">'+safe(g)+'</option>').join('')+'</select></div>' +
       '<div><label for="epStream">Stream</label><select id="epStream"><option value="">All streams</option></select></div>' +
       '<div><label for="epPathway">Senior School pathway</label><select id="epPathway"><option value="">All pathways</option>'+pathways.map(p=>'<option>'+safe(p)+'</option>').join('')+'</select></div>' +
@@ -32,9 +32,9 @@
       '<div class="fields"><div><label><input id="rdMarks" type="checkbox" '+(design.showMarks===false?'':'checked')+' style="width:auto"> Show marks</label></div><div><label><input id="rdGrades" type="checkbox" '+(design.showGrades===false?'':'checked')+' style="width:auto"> Show grades</label></div><div><label><input id="rdPosition" type="checkbox" '+(design.showPosition===false?'':'checked')+' style="width:auto"> Show class position</label></div><div><label><input id="rdComments" type="checkbox" '+(design.showComments===false?'':'checked')+' style="width:auto"> Include teacher comments</label></div></div>' +
       '<div class="actions"><button type="button" id="rdSave">Save this layout</button><button type="button" class="secondary" id="rdPrintSample">Preview / Print sample</button></div><p id="rdStatus" class="muted small">Each school can maintain a different layout for each education level.</p></section>';
   }
-  academicReports = function () {
-    const existing = originalAcademicReports();
-    return existing + reportCentreMarkup();
+  reports = function () {
+    const existing = originalReports();
+    return existing.replace('Reports Centre', 'Reports & Printout') + reportCentreMarkup();
   };
   function selectedLearners() {
     const grade = document.getElementById('epGrade')?.value || '';
