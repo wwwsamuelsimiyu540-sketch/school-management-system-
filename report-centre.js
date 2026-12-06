@@ -34,7 +34,7 @@
   }
   reports = function () {
     const existing = originalReports();
-    return existing.replace('Reports Centre', 'Reports & Printout') + reportCentreMarkup();
+    return profile && profile.role === 'administrator' ? existing.replace('Reports Centre', 'Reports & Printout') + reportCentreMarkup() : existing;
   };
   function selectedLearners() {
     const grade = document.getElementById('epGrade')?.value || '';
