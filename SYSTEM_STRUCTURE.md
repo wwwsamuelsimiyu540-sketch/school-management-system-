@@ -70,3 +70,11 @@ The JavaScript validator checks that inline code parses, and GitHub Pages builds
 - The administrator has a dedicated **Student ID Cards** service as well as the student register shortcut. It filters cards by grade, stream or individual learner and produces print-ready front/back cards with the school logo, admission number, learner name, class, optional student photo and optional parent/guardian contact.
 - Cards use the existing school-scoped student records and admission numbers; no separate ID-card table or database migration is required. The browser print dialog can print physical cards or save them as PDF. Pop-ups must be allowed for the print window.
 - Other school services remain separated by role: administrators manage student/staff records, classes, subjects, attendance, examinations and academic reports; teachers manage assigned learning and assessment; bursars manage finance; librarians manage circulation; parents and students see only linked/own records.
+
+## Additional school operations workspace (2026-12-06)
+
+- The administrator navigation now exposes the existing School Calendar, Facilities & Assets, Staff Directory, Communication Centre and User Access & Audit pages in a dedicated School Operations group.
+- Added administrator workspaces for Student Welfare (non-clinical support notes), Discipline & Behaviour, Boarding Management, Staff Leave & HR, Clubs & Co-curricular, Alumni Records and Transport Management.
+- These workspaces use the school-scoped `school_operations_records` table. Each record supports creation, editing and archival; archived records remain in the database for audit history.
+- Row-level security restricts this table to the signed-in administrator for the matching school. No financial or library circulation functions are moved into the administrator portal.
+- The new services provide a consistent workflow: create, review, update, close or archive. Sensitive clinical diagnoses should not be entered into the general welfare notes.
