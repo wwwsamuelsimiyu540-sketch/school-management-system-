@@ -446,8 +446,8 @@ function examMarksApprovalPanel(){
   const ex=(data.exams||[]).find(x=>String(x.id)===String(g.examId))||{};
   const control=controls.find(x=>String(x.exam_id)===String(g.examId))||{};
   const mod=moderations.find(x=>x.assessment_type==='exam_marks'&&String(x.assessment_id)===String(g.examId)&&x.grade===g.grade&&String(x.stream||'')===String(g.stream)&&x.learning_area===String(g.subjectId));
-  const current=mod?.moderation_status==='approved'&&Date.parse(mod.reviewed_at||'')>=g.latest;
-  const state=current?'Approved':mod?.moderation_status==='returned'?'Returned for correction':mod?.moderation_status==='approved'?'Changed since approval':'Awaiting review';
+  const reviewedAt=Date.parse(mod?.reviewed_at||'')||0,current=mod?.moderation_status==='approved'&&reviewedAt>=g.latest,resubmitted=mod?.moderation_status==='returned'&&g.latest>reviewedAt;
+  const state=current?'Approved':resubmitted?'Resubmitted · awaiting review':mod?.moderation_status==='returned'?'Returned for correction':mod?.moderation_status==='approved'?'Changed since approval':'Awaiting review';
   const actions=control.status==='published'?'<span class="muted small">Published</span>':'<div class="actions"><button type="button" data-exam-review="approve" data-exam-id="'+esc(g.examId)+'" data-grade="'+esc(g.grade)+'" data-stream="'+esc(g.stream)+'" data-subject-id="'+esc(g.subjectId)+'" data-learning-area="'+esc(g.subjectId)+'">Approve</button><button type="button" class="secondary" data-exam-review="return" data-exam-id="'+esc(g.examId)+'" data-grade="'+esc(g.grade)+'" data-stream="'+esc(g.stream)+'" data-subject-id="'+esc(g.subjectId)+'" data-learning-area="'+esc(g.subjectId)+'">Return for correction</button></div>';
   return '<tr><td>'+esc(ex.name||'Examination')+' • '+esc(ex.academic_year||'')+' '+esc(ex.term||'')+'</td><td>'+esc(g.grade)+'</td><td>'+esc(g.stream||'—')+'</td><td>'+esc(g.subject)+'</td><td>'+g.students.size+'</td><td><span class="workflow-status '+(current?'ready':'pending')+'">'+esc(state)+'</span></td><td>'+actions+'</td></tr>';
  }).join('');
