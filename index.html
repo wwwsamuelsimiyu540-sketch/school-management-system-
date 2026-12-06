@@ -203,17 +203,19 @@ function drawNav(){
   const groups=[['Platform Management',['Dashboard','Schools','Users','Platform Reports','Subscriptions']],['Monitoring & Security',['System Analytics','System Health','Security & Audit Logs','Incidents & Errors','Data Quality','Database & Backups']],['Tools & Services',['Demo Centre','Support Centre','Platform Settings','Feature Management','Notifications','Privacy Requests','Integrations','Scheduled Tasks','Release History']]];
   $('nav').innerHTML=groups.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('');
  }else if(profile.role==='administrator'){
+  // Keep the everyday tasks visible; place specialist and infrequently used tools under More.
   const primary=[
-   ['Overview',['Dashboard']],
-   ['Students & Staff',['Students','Admissions & Transfers','Teachers','Classes & Streams']],
-   ['Academics',['Subjects','Grading System']],
-   ['Examinations & Results',['Examinations','Marks Entry','Academic Analysis','Academic Reports']],
-   ['Reports & Printout',['Reports & Printout']],
-   ['Daily Operations',['Attendance','Timetable']]
+   ['Home',['Dashboard']],
+   ['Students',['Students','Admissions & Transfers','Parents & Guardians']],
+   ['Staff',['Teachers','Staff Directory']],
+   ['Classes & Subjects',['Classes & Streams','Subjects']],
+   ['Exams & Marks',['Examinations','Marks Entry']],
+   ['Reports & Printing',['Reports & Printout','Academic Reports','School Reports']],
+   ['Daily Activities',['Attendance','Timetable']]
   ];
   const used=new Set(primary.flatMap(g=>g[1]));
   const more=items.filter(x=>!used.has(x));
-  $('nav').innerHTML=primary.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('')+(more.length?renderGroup('More',more,more.includes(page)):'')+renderGroup('School Settings',['School Settings'],page==='School Settings');
+  $('nav').innerHTML=primary.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('')+(more.length?renderGroup('More',more,more.includes(page)):'');
  }else{
   $('nav').innerHTML=items.map(x=>'<button class="'+(x===page?'active':'')+'" data-p="'+esc(x)+'">'+esc(x)+'</button>').join('');
  }
