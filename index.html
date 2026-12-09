@@ -166,7 +166,59 @@ window.addEventListener('unhandledrejection',function(e){const reason=e.reason;c
 .nav-group-items{padding:4px 0 8px 7px;display:grid;gap:4px}
 .subject-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 @media(max-width:520px){.nav-group>summary{padding:13px 12px}.subject-options{grid-template-columns:1fr}}
-</style></head><body class="auth-pending">
+</style>
+<style id="role-panel-design-refresh">
+/* Unified modern dashboard design for all My School System Manager portals */
+:root{--portal-ink:#172b4d;--portal-muted:#71809a;--portal-line:#e3eaf4;--portal-blue:#2864e8;--portal-teal:#12a69a;--portal-bg:#f4f7fc;--portal-shadow:0 8px 26px rgba(24,52,94,.065)}
+body{background:linear-gradient(135deg,#f7f9fe 0%,#f1f5fb 55%,#f7f9fd 100%);color:var(--portal-ink)}
+.top{background:linear-gradient(105deg,#092b54 0%,#124a91 58%,#1767ba 100%);color:#fff;border:0;box-shadow:0 5px 22px rgba(9,43,84,.16)}
+.top .brand{color:#fff;font-weight:800;letter-spacing:-.035em}
+.top .logo{background:linear-gradient(135deg,#5b8cff,#1c50cf);border:1px solid #ffffff36;box-shadow:0 4px 12px #001c4933}
+.top button{border:1px solid #ffffff35;background:#ffffff18;color:#fff;box-shadow:none}
+.layout{grid-template-columns:258px minmax(0,1fr);background:transparent}
+.layout>aside{background:linear-gradient(180deg,#0a2b53 0%,#102f5b 52%,#0b2447 100%);border-right:1px solid #ffffff12;padding:18px 13px;box-shadow:5px 0 22px rgba(14,43,82,.06)}
+.layout>aside .who{background:linear-gradient(135deg,#ffffff1b,#ffffff09);border:1px solid #ffffff20;border-radius:14px;padding:13px;line-height:1.55}
+.layout>aside .nav{gap:6px;margin-top:16px}
+.layout>aside .nav button{display:flex;align-items:center;min-height:43px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#dce8fb;box-shadow:none;font-size:13px;font-weight:650;text-align:left}
+.layout>aside .nav button:hover{background:#ffffff12;border-color:#ffffff18;transform:translateX(2px);box-shadow:none}
+.layout>aside .nav button.active{background:linear-gradient(100deg,#3474f2,#2455ce);border-color:#ffffff2a;color:#fff;box-shadow:0 5px 14px #061b493d}
+.content{width:100%;max-width:1600px;margin:0 auto;padding:clamp(16px,2.3vw,34px);min-width:0}
+.head{align-items:center;gap:14px;padding:3px 0 18px;margin:0 0 21px;border-bottom:1px solid var(--portal-line)}
+.head h1{font-size:clamp(23px,2.25vw,32px);font-weight:850;letter-spacing:-.045em;color:#142e55;margin:0 0 5px}
+.head .muted{font-size:13px;color:var(--portal-muted)}
+.panel,.stat,.card{background:#fff;border:1px solid var(--portal-line)!important;border-radius:17px!important;box-shadow:var(--portal-shadow)!important}
+.panel{padding:clamp(15px,1.7vw,23px);margin-bottom:17px;overflow:hidden}
+.panel h2{font-size:16px;font-weight:800;letter-spacing:-.02em;color:#18365f;margin:0 0 14px;display:flex;align-items:center;gap:9px}
+.panel h2:before{content:"";width:4px;height:19px;flex:0 0 4px;border-radius:8px;background:linear-gradient(180deg,#3676f5,#16aaa0)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:14px 0 18px}
+.stat{position:relative;overflow:hidden;min-width:0;padding:17px!important;background:linear-gradient(145deg,#fff,#f9fbff)!important}
+.stat:after{content:"";position:absolute;width:82px;height:82px;right:-22px;top:-27px;border-radius:50%;background:linear-gradient(135deg,#e4edff,#d8f5f0);opacity:.85}
+.stat .num{position:relative;z-index:1;color:#17458e;font-size:clamp(25px,2.5vw,34px);font-weight:850;letter-spacing:-.05em;margin:8px 0 4px}
+.stat .muted,.stat .small{position:relative;z-index:1}
+.grid,.insight-grid{gap:15px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.actions button{min-height:43px;text-align:left;background:#f6f9ff;color:#17477d;border:1px solid #dce7f6;box-shadow:none;border-radius:10px}
+.actions button:hover{background:#eaf2ff;border-color:#a9c7f5;box-shadow:0 4px 12px #194d8b12;transform:translateY(-1px)}
+button{border-radius:10px;font-weight:700}
+button.secondary{background:#edf3ff;color:#244d9d;border:1px solid #dce6fb;box-shadow:none}
+input,select,textarea{border:1px solid #d8e2ef!important;border-radius:10px!important;background:#fff;min-height:40px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#7095f8!important;box-shadow:0 0 0 3px #4b78ef20}
+label{color:#40516d;font-weight:700;letter-spacing:.01em}
+.tablewrap{border:1px solid #e5ebf4;border-radius:12px;overflow:auto;background:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:520px}
+th{background:#eff4fc;color:#304b70;font-size:11px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+td,th{padding:11px 12px;border-bottom:1px solid #e9eef5}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#f8faff}
+.msg{border:1px solid #dce9fb;border-radius:11px;background:#f0f6ff;color:#284a75;line-height:1.55}
+.notice{border:1px solid #f0dfa9;border-radius:11px;background:#fff9e9}
+.workflow-step{border:1px solid #e2eaf5;border-radius:13px;box-shadow:0 3px 12px #16365b08}
+.mark-card{border:1px solid #e1e9f4;border-radius:14px;box-shadow:0 4px 16px #18365b09}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.layout>aside{top:64px;width:min(290px,86vw);box-shadow:18px 0 40px #071a3b38}.content{padding:15px 12px 28px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px!important}.stat .num{font-size:25px}.panel{padding:15px;margin-bottom:14px;border-radius:14px!important}.head{align-items:flex-start;flex-direction:column;gap:7px}.actions{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{font-size:13px;padding:10px 9px}}
+@media(max-width:390px){.stats{gap:7px}.stat{padding:11px!important}.stat .num{font-size:22px}.actions{grid-template-columns:1fr 1fr}.panel h2{font-size:15px}}
+@media print{.top,.layout>aside,.actions{display:none!important}.layout{display:block}.content{max-width:none;padding:0}.panel,.stat{box-shadow:none!important}}
+</style>
+</head><body class="auth-pending">
 <section id="auth" class="login"><div class="welcome"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h1>One school.<br>One connected system.</h1><p>Manage your school from admission and academic records to examinations, CBE assessments, finance, inventory, timetables and e-learning. Each user gets a workspace matched to their responsibilities.</p><p>✓ Multi-school management　✓ Role-based portals　✓ Web and mobile ready</p></div><div class="card"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h2 id="authTitle">Sign in to your account</h2><p class="muted" id="authSub">Enter your registered email and password to continue to your school workspace.</p><form id="authForm"><div id="namebox" class="hidden"><label>Full name</label><input id="name"></div><label>Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false"><label>Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password"><button id="submit" type="submit" style="width:100%;margin-top:15px">Sign in</button></form><div class="actions"><button id="toggle" class="secondary" type="button">Create account</button><button id="reset" class="secondary" type="button">Reset password</button></div><div id="authmsg"></div><p class="small muted">New accounts do not choose their own privileged role. Ask your developer or administrator to assign your school and access role.</p></div></section>
 <section id="app" class="app hidden"><header class="top"><div class="brand"><button id="hamb" class="secondary mobile">☰</button><span class="logo">🎓</span> My School System Manager</div><div><span id="badge" class="muted"></span> <button id="logout" class="secondary">Log out</button></div></header><div id="layout" class="layout"><aside><div class="brand">My Workspace</div><div class="who"><b id="uname"></b><br><span id="urole"></span></div><nav id="nav" class="nav"></nav></aside><main id="content" class="content"></main></div></section>
 <script>
