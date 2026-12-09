@@ -37,18 +37,22 @@ Deno.serve(async (req) => {
   const grade = typeof body.grade === "string" ? body.grade.trim() : "";
   const stream = typeof body.stream === "string" ? body.stream.trim() : "";
   const subjectIds = Array.isArray(body.subject_ids) ? [...new Set(body.subject_ids.filter((v): v is string => typeof v === "string" && v.length > 0))] : (typeof body.subject_id === "string" && body.subject_id ? [body.subject_id] : []);
-  if (fullName.length < 2 || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || !grade || !stream || subjectIds.length < 2 || subjectIds.length > 30) {
-    return response({ error: "Enter the teacher's name, valid email, temporary password (at least 10 characters), staff number, grade, stream and at least two distinct subjects." }, 400);
+  const hasAssignment = Boolean(grade || stream || subjectIds.length);
+  if (fullName.length < 2 || fullName.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || (hasAssignment && (!grade || !stream || subjectIds.length < 1 || subjectIds.length > 30))) {
+    return response({ error: "Enter the teacher's name, valid email, temporary password (at least 10 characters) and staff number. If adding an initial teaching assignment, also provide a grade, stream and subject." }, 400);
   }
   if (gender && !["Female", "Male", "Prefer not to say"].includes(gender)) return response({ error: "Choose a valid gender option." }, 400);
   const { data: school, error: schoolError } = await admin.from("schools").select("id,status,school_level").eq("id", actor.school_id).maybeSingle();
   if (schoolError || !school || school.status !== "approved") return response({ error: "Your school must be approved before teacher accounts can be registered." }, 403);
-  const expectedLevel = grade === "PP1" || grade === "PP2" ? "Pre-Primary" : /^Grade [1-6]$/.test(grade) ? "Primary" : /^Grade [7-9]$/.test(grade) ? "Junior School" : /^Grade (10|11|12)$/.test(grade) ? "Senior School" : null;
-  if (!expectedLevel || !Array.isArray(school.school_level) || !school.school_level.includes(expectedLevel)) return response({ error: "The selected grade is outside the education levels registered for this school." }, 400);
-  const { data: classRow, error: classError } = await admin.from("school_classes").select("id").eq("school_id", actor.school_id).eq("grade", grade).eq("stream", stream).maybeSingle();
-  if (classError || !classRow) return response({ error: "That stream is not registered for the selected grade. Create the class and stream first." }, 400);
-  const { data: subjects, error: subjectsError } = await admin.from("subjects").select("id,grade,education_level,pathway,track").eq("school_id", actor.school_id).in("id", subjectIds);
-  if (subjectsError || !subjects || subjects.length !== subjectIds.length || subjects.some((subject) => subject.grade !== grade || subject.education_level !== expectedLevel || (expectedLevel === "Senior School" && (!subject.pathway || !subject.track)))) return response({ error: "Choose only subjects registered for this grade and education level in your school. Senior School subjects must include a pathway and track." }, 400);
+  let expectedLevel: string | null = null;
+  if (hasAssignment) {
+    expectedLevel = grade === "PP1" || grade === "PP2" ? "Pre-Primary" : /^Grade [1-6]$/.test(grade) ? "Primary" : /^Grade [7-9]$/.test(grade) ? "Junior School" : /^Grade (10|11|12)$/.test(grade) ? "Senior School" : null;
+    if (!expectedLevel || !Array.isArray(school.school_level) || !school.school_level.includes(expectedLevel)) return response({ error: "The selected grade is outside the education levels registered for this school." }, 400);
+    const { data: classRow, error: classError } = await admin.from("school_classes").select("id").eq("school_id", actor.school_id).eq("grade", grade).eq("stream", stream).maybeSingle();
+    if (classError || !classRow) return response({ error: "That stream is not registered for the selected grade. Create the class and stream first." }, 400);
+    const { data: subjects, error: subjectsError } = await admin.from("subjects").select("id,grade,education_level,pathway,track").eq("school_id", actor.school_id).in("id", subjectIds);
+    if (subjectsError || !subjects || subjects.length !== subjectIds.length || subjects.some((subject) => subject.grade !== grade || subject.education_level !== expectedLevel || (expectedLevel === "Senior School" && (!subject.pathway || !subject.track)))) return response({ error: "Choose only subjects registered for this grade and education level in your school. Senior School subjects must include a pathway and track." }, 400);
+  }
   const { data: existingStaff } = await admin.from("profiles").select("id").eq("school_id", actor.school_id).eq("staff_no", staffNo).maybeSingle();
   if (existingStaff) return response({ error: "That staff number is already registered in this school." }, 409);
   const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -63,12 +67,14 @@ Deno.serve(async (req) => {
     await admin.auth.admin.deleteUser(created.user.id);
     return response({ error: "Could not save the teacher profile; login creation was rolled back. " + profileError.message }, 500);
   }
-  const assignmentRows = subjectIds.map((subject_id) => ({ school_id: actor.school_id, teacher_id: created.user.id, grade, stream, subject_id }));
-  const { error: assignmentError } = await admin.from("teacher_assignments").insert(assignmentRows);
-  if (assignmentError) {
-    await admin.from("profiles").delete().eq("id", created.user.id);
-    await admin.auth.admin.deleteUser(created.user.id);
-    return response({ error: "Could not save the class, stream and subject assignment; teacher creation was rolled back. " + assignmentError.message }, 500);
+  if (hasAssignment) {
+    const assignmentRows = subjectIds.map((subject_id) => ({ school_id: actor.school_id, teacher_id: created.user.id, grade, stream, subject_id }));
+    const { error: assignmentError } = await admin.from("teacher_assignments").insert(assignmentRows);
+    if (assignmentError) {
+      await admin.from("profiles").delete().eq("id", created.user.id);
+      await admin.auth.admin.deleteUser(created.user.id);
+      return response({ error: "Could not save the initial class, stream and subject assignment; teacher creation was rolled back. " + assignmentError.message }, 500);
+    }
   }
   await admin.from("platform_activity_log").insert({
     actor_id: authData.user.id, school_id: actor.school_id, action: "teacher_registered",
