@@ -431,7 +431,7 @@ async function printStudentIdCards(){
  const cards=[];
  for(const st of students){
   let photo=st.photo_url||st.photo||st.avatar_url||st.profile_photo||'';
-  if(photo&&!/^https?:\\/\\//i.test(photo)){
+  if(photo&&!/^https?:\/\//i.test(photo)){
    const signed=await sb.storage.from('student-photos').createSignedUrl(photo,3600);
    photo=signed.error?'':signed.data?.signedUrl||'';
   }
