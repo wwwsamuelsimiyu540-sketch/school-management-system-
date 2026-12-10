@@ -158,6 +158,13 @@ svg{max-width:100%;height:auto}
 
 /* Junior School teacher workspace */
 .junior-dashboard .actions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+/* Primary School dashboard and class-teacher workspace */
+.primary-dashboard .actions{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.primary-dashboard .junior-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.primary-dashboard .junior-feature{border:1px solid #e1e9f4;border-radius:12px;padding:14px;background:linear-gradient(145deg,#fff,#f8fbff);min-width:0}
+.primary-dashboard .junior-feature h3{margin:0 0 6px;font-size:14px;color:#163b68}
+.primary-dashboard .junior-feature p{margin:0;color:#687891;font-size:12px;line-height:1.55}
+@media(max-width:600px){.primary-dashboard .junior-feature-grid{grid-template-columns:1fr}}
 /* Junior School administrator workspace: Grade 7–9 */
 .junior-dashboard .junior-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .junior-dashboard .junior-feature{border:1px solid #e1e9f4;border-radius:12px;padding:14px;background:linear-gradient(145deg,#fff,#f8fbff);min-width:0}
@@ -248,7 +255,7 @@ function panel(t,b){return '<section class="panel"><h2>'+t+'</h2>'+b+'</section>
 function table(headers,rows){return rows.length?'<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x==null?'—':x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="muted">No records yet.</p>'}
 function stat(t,n){return '<div class="stat"><span class="muted">'+esc(t)+'</span><div class="num">'+esc(n)+'</div><span class="small muted">Saved records</span></div>'}
 function normalizeSeniorPathway(value){const v=String(value||'').trim();return v==='Arts & Sports Science'?'Arts & Sports':v}
-function levels(){return ['Pre-Primary','Primary','Junior School','Senior School'].filter(x=>(school?.school_level||[]).includes(x))}function isPrimaryJuniorSchool(){return levels().some(x=>['Pre-Primary','Primary','Junior School'].includes(x))}function isJuniorSchoolOnly(){const ls=levels();return ls.includes('Junior School')&&!ls.some(x=>['Pre-Primary','Primary','Senior School'].includes(x))}function teacherAssignedStudents(){const assigned=data.assignments.filter(a=>String(a.teacher_id)===String(user.id));return data.students.filter(st=>assigned.some(a=>String(a.grade)===String(st.grade)&&(!a.stream||String(a.stream)===String(st.stream||''))))}
+function levels(){return ['Pre-Primary','Primary','Junior School','Senior School'].filter(x=>(school?.school_level||[]).includes(x))}function isPrimaryJuniorSchool(){return levels().some(x=>['Pre-Primary','Primary','Junior School'].includes(x))}function isJuniorSchoolOnly(){const ls=levels();return ls.includes('Junior School')&&!ls.some(x=>['Pre-Primary','Primary','Senior School'].includes(x))}function isPrimarySchoolOnly(){const ls=levels();return ls.includes('Primary')&&!ls.some(x=>['Pre-Primary','Junior School','Senior School'].includes(x))}function teacherAssignedStudents(){const assigned=data.assignments.filter(a=>String(a.teacher_id)===String(user.id));return data.students.filter(st=>assigned.some(a=>String(a.grade)===String(st.grade)&&(!a.stream||String(a.stream)===String(st.stream||''))))}
 function gradesForLevel(l){if(l==='Pre-Primary')return ['PP1','PP2'];if(l==='Primary')return ['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'];if(l==='Junior School')return ['Grade 7','Grade 8','Grade 9'];if(l==='Senior School')return ['Grade 10','Grade 11','Grade 12'];return []}function grades(){return levels().flatMap(gradesForLevel)}
 function gradeForMark(score,grade){if(score===null||score===undefined||score===''||!grade)return null;let currentLevel=level(grade),schoolId=sid(),eligible=data.gradingScales.filter(x=>x.school_id===schoolId&&x.education_level===currentLevel&&Number(score)>=Number(x.min_score)&&Number(score)<=Number(x.max_score)),specs=eligible.filter(x=>String(x.grade||'').toUpperCase()==='ALL');if(!specs.length)specs=eligible.filter(x=>x.grade===grade);return specs[0]||null}
 function pointsForGradeLabel(label){let g=String(label||'').trim().toUpperCase().replace(/−/g,'-').replace(/\s+/g,'');return ({'A':12,'A-':11,'B+':10,'B':9,'B-':8,'C+':7,'C':6,'C-':5,'D+':4,'D':3,'D-':2,'E':1})[g]??null}
@@ -266,7 +273,15 @@ function drawNav(){
   $('nav').innerHTML=groups.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('');
  }else if(profile.role==='administrator'){
   // Keep the everyday tasks visible; place specialist and infrequently used tools under More.
-  const primary=isJuniorSchoolOnly()?[
+  const primary=isPrimarySchoolOnly()?[
+   ['Home',['Dashboard']],
+   ['Learners',['Students','Admissions & Transfers','Parents & Guardians']],
+   ['Class Teachers',['Teachers','Staff Directory']],
+   ['Classes & Learning Areas',['Classes & Streams','Subjects','Curriculum & Learning Areas']],
+   ['Daily Classroom Activities',['Attendance','Timetable','School Calendar']],
+   ['Assessments & Progress',['Examinations','Marks Entry','Grading System','Rubrics & Competencies','Core Competencies & Values','Learner Portfolio']],
+   ['Reports & Printing',['Reports & Printout','Academic Reports','School Reports']]
+  ]:isJuniorSchoolOnly()?[
    ['Home',['Dashboard']],
    ['Learners',['Students','Admissions & Transfers','Parents & Guardians']],
    ['Teaching Staff',['Teachers','Staff Directory']],
@@ -831,6 +846,33 @@ function juniorTeacherDashboard(){
  const subjectList=subjects.length?subjects.map(x=>esc(x.name)).join(' · '):'No learning areas assigned yet.';
  return '<div class="junior-dashboard">'+header('Junior School Teacher Portal','Your assigned learning areas and Grade 7–9 learners')+panel('My teaching overview','<div class="stats">'+stat('Assigned learners',learners.length)+stat('Learning areas',subjects.length)+stat('Submitted results',marks.length)+stat('Attendance records',attendance.length)+'</div>')+panel('My learning areas','<p class="muted">'+subjectList+'</p>')+panel('Quick teaching actions',buttons)+panel('Learner support','<p class="muted small">Use attendance, competency assessments, learner portfolios and parent communication to keep each learner’s progress up to date. Class and stream access follows your teacher assignments.</p>')+teacherPerformanceCharts()+'</div>';
 }
+function primaryTeacherDashboard(){
+ const learners=teacherAssignedStudents().filter(x=>level(x.grade)==='Primary');
+ const assigned=(data.assignments||[]).filter(x=>String(x.teacher_id)===String(user.id));
+ const subjectIds=[...new Set(assigned.map(x=>String(x.subject_id)).filter(Boolean))];
+ const subjects=(data.subjects||[]).filter(x=>subjectIds.includes(String(x.id)));
+ const submitted=(data.marks||[]).filter(x=>x.status==='submitted'&&learners.some(st=>String(st.id)===String(x.student_id)));
+ const attendance=(data.attendance||[]).filter(x=>learners.some(st=>String(st.id)===String(x.student_id)));
+ const actions=[['My Classes','My assigned class'],['Attendance','Mark class attendance'],['Marks Entry','Enter learner results'],['Learner Portfolio','Learner progress'],['Learning Resources','Class learning materials'],['Messages','Contact parents'],['Fee Accounts','Class payment records'],['Library','Class book records']];
+ const buttons='<div class="actions">'+actions.map(x=>'<button type="button" class="secondary" data-quick="'+esc(x[0])+'">'+esc(x[1])+'</button>').join('')+'</div>';
+ const gradeRows=['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'].map(g=>[g,learners.filter(x=>String(x.grade)===g).length]);
+ return '<div class="primary-dashboard">'+header('Primary School Teacher Portal','Class-teacher workspace • Grades 1–6')+panel('My class overview','<div class="stats">'+stat('Assigned learners',learners.length)+stat('Learning areas',subjects.length)+stat('Submitted results',submitted.length)+stat('Attendance records',attendance.length)+'</div>')+panel('My class list','<p class="muted small">Learner access follows the classes and streams assigned to your teacher account.</p>'+table(['Grade','Assigned learners'],gradeRows))+panel('Daily class-teacher actions',buttons)+panel('Learner care and communication','<p class="muted small">Record attendance, monitor learner progress, communicate with parents and manage authorised class-level payment and book records. Access remains limited to your assigned responsibilities.</p>')+teacherPerformanceCharts()+'</div>';
+}
+function primaryAdministratorDashboard(){
+ const learners=(data.students||[]).filter(x=>level(x.grade)==='Primary');
+ const teachers=(data.staff||[]).filter(x=>x.role==='teacher');
+ const classes=(data.classes||[]).filter(x=>level(x.grade)==='Primary');
+ const subjects=(data.subjects||[]).filter(x=>level(x.grade)==='Primary'||x.education_level==='Primary');
+ const marks=(data.marks||[]).filter(x=>x.status==='submitted'&&learners.some(st=>String(st.id)===String(x.student_id)));
+ const attendance=(data.attendance||[]).filter(x=>learners.some(st=>String(st.id)===String(x.student_id)));
+ const actions=[['Students','Learner registration'],['Teachers','Teaching staff'],['Classes & Streams','Manage classes'],['Subjects','Learning areas'],['Attendance','Daily attendance'],['Examinations','Assessment setup'],['Marks Entry','Enter results'],['Reports & Printout','Learner reports']];
+ const buttons='<div class="actions">'+actions.map(x=>'<button type="button" class="secondary" data-quick="'+esc(x[0])+'">'+esc(x[1])+'</button>').join('')+'</div>';
+ const overview=panel('Primary School at a glance','<div class="stats">'+stat('Learners · Grades 1–6',learners.length)+stat('Teachers',teachers.length)+stat('Classes / streams',classes.length)+stat('Learning areas',subjects.length)+stat('Assessments',(data.exams||[]).length)+stat('Submitted results',marks.length)+stat('Attendance records',attendance.length)+'</div>');
+ const gradeRows=['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'].map(g=>[g,learners.filter(x=>String(x.grade)===g).length,classes.filter(x=>String(x.grade)===g).length]);
+ const distribution=panel('Learner distribution','<p class="muted small">Learners and class groups across Grades 1–6.</p>'+table(['Grade','Learners','Classes / streams'],gradeRows));
+ const features='<div class="junior-feature-grid"><article class="junior-feature"><h3>Classroom teaching</h3><p>Organise class teachers, learning areas, class lists, lessons and daily attendance.</p></article><article class="junior-feature"><h3>Learner development</h3><p>Record assessments, competencies, learner portfolios and teacher observations.</p></article><article class="junior-feature"><h3>Class teacher support</h3><p>Coordinate parent communication and authorised class-level payment and book records.</p></article><article class="junior-feature"><h3>Reports and printing</h3><p>Prepare learner progress reports, class lists and school-wide academic summaries.</p></article></div>';
+ return '<div class="primary-dashboard">'+header('Primary School Dashboard',(school?.name||'School workspace')+' • Grades 1–6 • '+esc(school?.active_academic_year||new Date().getFullYear())+' • '+esc(school?.active_term||'Term 1'))+overview+panel('Quick actions',buttons)+distribution+panel('Teaching and learner support',features)+workflowPanel()+roleDashboardCharts()+'</div>';
+}
 function juniorAdministratorDashboard(){
  const learners=(data.students||[]).filter(x=>level(x.grade)==='Junior School');
  const teachers=(data.staff||[]).filter(x=>x.role==='teacher');
@@ -850,6 +892,7 @@ function dashboard(){
 let dev=profile.role==='developer';
 if(profile.role==='administrator'){
  const students=data.students||[],staff=data.staff||[],teachers=staff.filter(x=>x.role==='teacher'),submitted=(data.marks||[]).filter(x=>x.status==='submitted'),drafts=(data.marks||[]).filter(x=>x.status==='draft'),exams=data.exams||[],attendance=data.attendance||[];
+ if(isPrimarySchoolOnly())return primaryAdministratorDashboard();
  if(isJuniorSchoolOnly())return juniorAdministratorDashboard();
  const shortcuts=[['Students','Learners'],['Teachers','Teaching staff'],['Examinations','Exam setup'],['Marks Entry','Enter marks'],['Academic Analysis','Performance analysis'],['Academic Reports','Print reports']];
  const actions='<div class="actions">'+shortcuts.map(x=>'<button type="button" class="secondary" data-quick="'+esc(x[0])+'">'+esc(x[1])+'</button>').join('')+'</div>';
@@ -858,7 +901,7 @@ if(profile.role==='administrator'){
 }
 let cards=dev?[stat('Registered schools',data.schools.length),stat('Pending approvals',data.schools.filter(s=>s.status==='pending').length),stat('Approved schools',data.schools.filter(s=>s.status==='approved').length),stat('Platform users',data.users.length)]:[stat('Students',data.students.length),stat('Grades / streams',new Set(data.classes.map(x=>x.grade)).size+' / '+data.classes.length),stat('Subjects',data.subjects.length),stat('Marks',data.marks.length)];
 let quick=(menus[profile.role]||[]).filter(x=>x!=='Dashboard').map(x=>'<button class="secondary" data-quick="'+esc(x)+'">'+esc(x)+'</button>').join('');
-let main=dev?developerGlobalSearchPanel()+developerAnalytics()+panel('Recent platform activity',developerActivity(6)):profile.role==='teacher'?(levels().includes('Junior School')?juniorTeacherDashboard():teacherPerformanceCharts()+panel('System overview','Your dashboard reflects saved records available to your account.')):profile.role==='student'?studentPortalPage('Dashboard'):profile.role==='parent'?parentPortalPage('Dashboard'):profile.role==='bursar'?bursarPortalPage('Dashboard'):profile.role==='librarian'?libraryPortalDashboard():panel('System overview','Your dashboard reflects saved records available to your account.');
+let main=dev?developerGlobalSearchPanel()+developerAnalytics()+panel('Recent platform activity',developerActivity(6)):profile.role==='teacher'?(isPrimarySchoolOnly()?primaryTeacherDashboard():levels().includes('Junior School')?juniorTeacherDashboard():teacherPerformanceCharts()+panel('System overview','Your dashboard reflects saved records available to your account.')):profile.role==='student'?studentPortalPage('Dashboard'):profile.role==='parent'?parentPortalPage('Dashboard'):profile.role==='bursar'?bursarPortalPage('Dashboard'):profile.role==='librarian'?libraryPortalDashboard():panel('System overview','Your dashboard reflects saved records available to your account.');
 return header(dev?'Developer Portal':'Dashboard','Welcome, '+(profile.full_name||user.email))+'<div class="stats">'+cards.join('')+'</div>'+panel('Quick actions','<div class="actions">'+quick+'</div>')+(dev?'':workflowPanel())+main+(dev||profile.role==='teacher'?'':roleDashboardCharts());
 }
 function teacherPerformanceCharts(){
