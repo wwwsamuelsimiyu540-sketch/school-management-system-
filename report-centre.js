@@ -140,8 +140,8 @@
   document.addEventListener('change', e => {
     if (e.target?.id === 'epGrade') { updateStreams(); renderList(); }
 
-    if (['clGrade','clStream','clMode','clExam','clSubjects','clShowMarks','clShowGrades','clShowAverage','clShowMeanGrade','clShowPosition'].includes(e.target?.id)) renderClassList();
     if (e.target?.id === 'clGrade') updateClassListFilters();
+    if (['clGrade','clStream','clMode','clExam','clSubjects','clShowMarks','clShowGrades','clShowAverage','clShowMeanGrade','clShowPosition'].includes(e.target?.id)) renderClassList();
     if (['epStream','epPathway','epListType'].includes(e.target?.id)) renderList();
     if (e.target?.id === 'rdLevel') {
       const d=loadDesign(), v=d[e.target.value] || {};
