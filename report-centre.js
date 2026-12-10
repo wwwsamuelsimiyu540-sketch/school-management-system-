@@ -36,7 +36,7 @@
     const marks=(data.marks||[]).filter(m=>String(m.exam_id)===examId&&m.status==='submitted');
     const result=learners.map(st=>{
       const subjectValues=selected.map(su=>{const m=marks.find(x=>String(x.student_id)===String(st.id)&&String(x.subject_id)===String(su.id));const gr=m?gradeForMark(m.marks,grade):null;return {subject:su.name,marks:m?.marks??null,grade:gr?.grade_label||gr?.grade||gr?.label||''};});
-      const numeric=subjectValues.map(x=>Number(x.marks)).filter(Number.isFinite),avg=numeric.length?numeric.reduce((a,b)=>a+b,0)/numeric.length:null,mean=avg===null?null:gradeForMark(avg,grade);
+      const numeric=subjectValues.filter(x=>x.marks!==null&&x.marks!=='').map(x=>Number(x.marks)).filter(Number.isFinite),avg=numeric.length?numeric.reduce((a,b)=>a+b,0)/numeric.length:null,mean=avg===null?null:gradeForMark(avg,grade);
       return {student:st,subjects:subjectValues,average:avg,meanGrade:mean?.grade_label||mean?.grade||mean?.label||''};
     });
     const ranked=result.filter(x=>x.average!==null).sort((a,b)=>b.average-a.average);
