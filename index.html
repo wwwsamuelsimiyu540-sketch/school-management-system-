@@ -156,6 +156,8 @@ svg{max-width:100%;height:auto}
 .content>.panel h2{font-weight:750}
 @media(max-width:850px){.nav-group{margin:8px 0}.nav-group summary{font-size:11px}.nav-group-items button{min-height:42px}}
 
+/* Junior School teacher workspace */
+.junior-dashboard .actions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 /* Junior School administrator workspace: Grade 7–9 */
 .junior-dashboard .junior-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .junior-dashboard .junior-feature{border:1px solid #e1e9f4;border-radius:12px;padding:14px;background:linear-gradient(145deg,#fff,#f8fbff);min-width:0}
@@ -817,11 +819,23 @@ if(!steps.length)return '';
 const cards=steps.map(st=>'<article class="workflow-step"><div class="workflow-step-top"><strong>'+esc(st.title)+'</strong><span class="workflow-status '+(st.ready?'ready':'pending')+'">'+(st.ready?'Records found':'Needs attention')+'</span></div><p>'+esc(st.detail)+'</p>'+(st.count!==undefined?'<div class="small muted">Current records: '+st.count+'</div>':'')+'<button type="button" class="secondary" data-quick="'+esc(st.page)+'">Open '+esc(st.page)+'</button></article>').join('');
 return panel('Recommended school workflow','<p class="muted small">Use this sequence to connect setup, daily operations and reporting. Statuses are based on records currently loaded; they do not certify that every task is complete.</p><div class="workflow-list">'+cards+'</div>');
 }
+function juniorTeacherDashboard(){
+ const learners=teacherAssignedStudents().filter(x=>level(x.grade)==='Junior School');
+ const assigned=(data.assignments||[]).filter(x=>String(x.teacher_id)===String(user.id));
+ const subjectIds=[...new Set(assigned.map(x=>String(x.subject_id)).filter(Boolean))];
+ const subjects=(data.subjects||[]).filter(x=>subjectIds.includes(String(x.id)));
+ const marks=(data.marks||[]).filter(x=>x.status==='submitted'&&subjectIds.includes(String(x.subject_id)));
+ const attendance=(data.attendance||[]).filter(x=>learners.some(st=>String(st.id)===String(x.student_id)));
+ const actions=[['My Classes','Open my classes'],['Timetable','View timetable'],['Attendance','Record attendance'],['Marks Entry','Enter assessment results'],['Competency Assessments','Record competencies'],['Learner Portfolio','Learner progress'],['Messages','Contact parents']];
+ const buttons='<div class="actions">'+actions.map(x=>'<button type="button" class="secondary" data-quick="'+esc(x[0])+'">'+esc(x[1])+'</button>').join('')+'</div>';
+ const subjectList=subjects.length?subjects.map(x=>esc(x.name)).join(' · '):'No learning areas assigned yet.';
+ return '<div class="junior-dashboard">'+header('Junior School Teacher Portal','Your assigned learning areas and Grade 7–9 learners')+panel('My teaching overview','<div class="stats">'+stat('Assigned learners',learners.length)+stat('Learning areas',subjects.length)+stat('Submitted results',marks.length)+stat('Attendance records',attendance.length)+'</div>')+panel('My learning areas','<p class="muted">'+subjectList+'</p>')+panel('Quick teaching actions',buttons)+panel('Learner support','<p class="muted small">Use attendance, competency assessments, learner portfolios and parent communication to keep each learner’s progress up to date. Class and stream access follows your teacher assignments.</p>')+teacherPerformanceCharts()+'</div>';
+}
 function juniorAdministratorDashboard(){
  const learners=(data.students||[]).filter(x=>level(x.grade)==='Junior School');
  const teachers=(data.staff||[]).filter(x=>x.role==='teacher');
  const classes=(data.classes||[]).filter(x=>level(x.grade)==='Junior School');
- const subjects=(data.subjects||[]).filter(x=>!x.education_level||x.education_level==='Junior School');
+ const subjects=(data.subjects||[]).filter(x=>level(x.grade)==='Junior School'||x.education_level==='Junior School');
  const marks=(data.marks||[]).filter(x=>x.status==='submitted'&&learners.some(st=>String(st.id)===String(x.student_id)));
  const attendance=(data.attendance||[]).filter(x=>learners.some(st=>String(st.id)===String(x.student_id)));
  const shortcuts=[['Students','Learners'],['Teachers','Teaching staff'],['Classes & Streams','Classes and streams'],['Subjects','Learning areas'],['Examinations','Assessments'],['Marks Entry','Enter assessment results'],['Attendance','Record attendance'],['Timetable','Manage timetable'],['Reports & Printout','Learner reports']];
@@ -844,7 +858,7 @@ if(profile.role==='administrator'){
 }
 let cards=dev?[stat('Registered schools',data.schools.length),stat('Pending approvals',data.schools.filter(s=>s.status==='pending').length),stat('Approved schools',data.schools.filter(s=>s.status==='approved').length),stat('Platform users',data.users.length)]:[stat('Students',data.students.length),stat('Grades / streams',new Set(data.classes.map(x=>x.grade)).size+' / '+data.classes.length),stat('Subjects',data.subjects.length),stat('Marks',data.marks.length)];
 let quick=(menus[profile.role]||[]).filter(x=>x!=='Dashboard').map(x=>'<button class="secondary" data-quick="'+esc(x)+'">'+esc(x)+'</button>').join('');
-let main=dev?developerGlobalSearchPanel()+developerAnalytics()+panel('Recent platform activity',developerActivity(6)):profile.role==='teacher'?teacherPerformanceCharts()+panel('System overview','Your dashboard reflects saved records available to your account.'):profile.role==='student'?studentPortalPage('Dashboard'):profile.role==='parent'?parentPortalPage('Dashboard'):profile.role==='bursar'?bursarPortalPage('Dashboard'):profile.role==='librarian'?libraryPortalDashboard():panel('System overview','Your dashboard reflects saved records available to your account.');
+let main=dev?developerGlobalSearchPanel()+developerAnalytics()+panel('Recent platform activity',developerActivity(6)):profile.role==='teacher'?(levels().includes('Junior School')?juniorTeacherDashboard():teacherPerformanceCharts()+panel('System overview','Your dashboard reflects saved records available to your account.')):profile.role==='student'?studentPortalPage('Dashboard'):profile.role==='parent'?parentPortalPage('Dashboard'):profile.role==='bursar'?bursarPortalPage('Dashboard'):profile.role==='librarian'?libraryPortalDashboard():panel('System overview','Your dashboard reflects saved records available to your account.');
 return header(dev?'Developer Portal':'Dashboard','Welcome, '+(profile.full_name||user.email))+'<div class="stats">'+cards.join('')+'</div>'+panel('Quick actions','<div class="actions">'+quick+'</div>')+(dev?'':workflowPanel())+main+(dev||profile.role==='teacher'?'':roleDashboardCharts());
 }
 function teacherPerformanceCharts(){
