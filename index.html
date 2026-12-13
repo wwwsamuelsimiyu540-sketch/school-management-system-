@@ -171,6 +171,43 @@ svg{max-width:100%;height:auto}
 .junior-dashboard .junior-feature h3{margin:0 0 6px;font-size:14px;color:#163b68}
 .junior-dashboard .junior-feature p{margin:0;color:#687891;font-size:12px;line-height:1.55}
 @media(max-width:600px){.junior-dashboard .junior-feature-grid{grid-template-columns:1fr}}
+/* Senior School administrator workspace — screenshot-matched navigation */
+.senior-school-shell{min-height:100%}
+body:has(#seniorBottomNav){--senior-blue:#4268b6;--senior-blue-dark:#365ca9}
+body:has(#seniorBottomNav) .layout{grid-template-columns:270px minmax(0,1fr);padding-bottom:62px}
+body:has(#seniorBottomNav) aside{background:var(--senior-blue);padding:18px 10px;color:#fff}
+body:has(#seniorBottomNav) aside .brand{color:#fff;font-size:16px;padding:8px 12px}
+body:has(#seniorBottomNav) .who{background:#ffffff18;border:1px solid #ffffff20;border-radius:10px}
+body:has(#seniorBottomNav) .nav{gap:5px;margin-top:14px}
+body:has(#seniorBottomNav) .nav>button,body:has(#seniorBottomNav) .senior-nav-group>summary{width:100%;display:flex;align-items:center;gap:13px;min-height:57px;padding:10px 13px;border:0;border-radius:7px;background:transparent;color:#f4f7ff;text-align:left;font-size:15px;font-weight:650;box-shadow:none}
+body:has(#seniorBottomNav) .nav>button:hover,body:has(#seniorBottomNav) .senior-nav-group>summary:hover{background:#ffffff16;transform:none;box-shadow:none}
+body:has(#seniorBottomNav) .nav>button.active{background:#6284ca;color:#fff;border-left:5px solid #f5df37;padding-left:8px;box-shadow:none}
+.senior-nav-icon{width:27px;min-width:27px;text-align:center;font-size:22px;line-height:1;color:#f3f6ff}
+body:has(#seniorBottomNav) .nav>button.active .senior-nav-icon{color:#ffe34a}
+.senior-nav-group{border-radius:7px;overflow:hidden}
+.senior-nav-group>summary{list-style:none;cursor:pointer}
+.senior-nav-group>summary::-webkit-details-marker{display:none}
+.senior-nav-group>summary b{margin-left:auto;color:#f2df62;font-size:23px;font-weight:400;transition:transform .15s}
+.senior-nav-group[open]>summary b{transform:rotate(90deg)}
+.senior-subnav{padding:0 0 7px 40px;display:grid;gap:3px}
+body:has(#seniorBottomNav) .senior-subnav button{background:#355da8;color:#fff;text-align:left;border-radius:6px;padding:9px 11px;box-shadow:none;font-size:13px}
+body:has(#seniorBottomNav) .senior-subnav button.active{background:#6b8bd0;border-left:3px solid #ffe34a}
+body:has(#seniorBottomNav) .content{padding:24px;max-width:1600px}
+body:has(#seniorBottomNav) .head h1{color:#1b2e50}
+.senior-bottom-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;min-height:64px;background:#fff;border-top:1px solid #e3e8f0;box-shadow:0 -4px 18px #142b4d12;display:grid;grid-template-columns:repeat(3,1fr);padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
+.senior-bottom-nav button{background:transparent;color:#5e6a7b;box-shadow:none;border-radius:7px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;white-space:nowrap}
+.senior-bottom-nav button span{font-size:22px;line-height:1.1}
+.senior-bottom-nav button:first-child{color:#38669d}
+.senior-bottom-nav button:hover{background:#f2f5fb;transform:none;box-shadow:none}
+@media(max-width:850px){
+ body:has(#seniorBottomNav) .layout{grid-template-columns:1fr;padding-bottom:68px}
+ body:has(#seniorBottomNav) aside{display:none;position:fixed;top:64px;bottom:64px;left:0;width:min(67vw,290px);z-index:15;overflow:auto;box-shadow:12px 0 30px #0c1f3d44}
+ body:has(#seniorBottomNav) .layout.open aside{display:block}
+ body:has(#seniorBottomNav) .content{padding:16px 12px 24px}
+ .senior-bottom-nav{min-height:66px}
+ .senior-bottom-nav button{font-size:11px}
+}
+
 </style><script>
 window.addEventListener('error',function(e){if(!e.error)return;const message='JavaScript error: '+(e.message||'Unknown error')+'. Refresh the page and try again.';const show=function(){const app=document.getElementById('app'),auth=document.getElementById('auth'),content=document.getElementById('content'),msg=document.getElementById('authmsg');document.body.classList.remove('auth-pending');if(app&&!app.classList.contains('hidden')&&content){content.innerHTML='<section class="panel"><h2>Dashboard could not finish loading</h2><p class="msg error"></p><button type="button" onclick="location.reload()">Refresh system</button></section>';content.querySelector('.msg').textContent=message;return}if(auth)auth.classList.remove('hidden');if(msg){msg.className='msg error';msg.textContent=message}};if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true})});
 window.addEventListener('unhandledrejection',function(e){const reason=e.reason;const message='Startup error: '+(reason&&reason.message?reason.message:String(reason||'Unknown error'))+'. Refresh the page and try again.';const show=function(){const app=document.getElementById('app'),auth=document.getElementById('auth'),content=document.getElementById('content'),msg=document.getElementById('authmsg');document.body.classList.remove('auth-pending');if(app&&!app.classList.contains('hidden')&&content){content.innerHTML='<section class="panel"><h2>Dashboard could not finish loading</h2><p class="msg error"></p><button type="button" onclick="location.reload()">Refresh system</button></section>';content.querySelector('.msg').textContent=message;return}if(auth)auth.classList.remove('hidden');if(msg){msg.className='msg error';msg.textContent=message}};if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true})});
@@ -1581,44 +1618,7 @@ document.addEventListener('click',async e=>{
   const rows=filteredStudentRowsForTable(),headers=['Admission No.','Student name','Class','Stream','Parent / guardian','Phone'],values=rows.map(x=>[x.admission_no,x.full_name,x.grade,x.stream,x.parent_name,x.parent_phone]);
   if(e.target.id==='studentRegisterExport'){downloadCsv('student-register.csv',headers,values);return}
   const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the student register.');return}
-  w.document.write('<!doctype html><html><head><title>Student Register</title><style>body{font:12px Arial;padding:22px}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#eef2f7}
-/* Senior School administrator workspace — screenshot-matched navigation */
-.senior-school-shell{min-height:100%}
-body:has(#seniorBottomNav){--senior-blue:#4268b6;--senior-blue-dark:#365ca9}
-body:has(#seniorBottomNav) .layout{grid-template-columns:270px minmax(0,1fr);padding-bottom:62px}
-body:has(#seniorBottomNav) aside{background:var(--senior-blue);padding:18px 10px;color:#fff}
-body:has(#seniorBottomNav) aside .brand{color:#fff;font-size:16px;padding:8px 12px}
-body:has(#seniorBottomNav) .who{background:#ffffff18;border:1px solid #ffffff20;border-radius:10px}
-body:has(#seniorBottomNav) .nav{gap:5px;margin-top:14px}
-body:has(#seniorBottomNav) .nav>button,body:has(#seniorBottomNav) .senior-nav-group>summary{width:100%;display:flex;align-items:center;gap:13px;min-height:57px;padding:10px 13px;border:0;border-radius:7px;background:transparent;color:#f4f7ff;text-align:left;font-size:15px;font-weight:650;box-shadow:none}
-body:has(#seniorBottomNav) .nav>button:hover,body:has(#seniorBottomNav) .senior-nav-group>summary:hover{background:#ffffff16;transform:none;box-shadow:none}
-body:has(#seniorBottomNav) .nav>button.active{background:#6284ca;color:#fff;border-left:5px solid #f5df37;padding-left:8px;box-shadow:none}
-.senior-nav-icon{width:27px;min-width:27px;text-align:center;font-size:22px;line-height:1;color:#f3f6ff}
-body:has(#seniorBottomNav) .nav>button.active .senior-nav-icon{color:#ffe34a}
-.senior-nav-group{border-radius:7px;overflow:hidden}
-.senior-nav-group>summary{list-style:none;cursor:pointer}
-.senior-nav-group>summary::-webkit-details-marker{display:none}
-.senior-nav-group>summary b{margin-left:auto;color:#f2df62;font-size:23px;font-weight:400;transition:transform .15s}
-.senior-nav-group[open]>summary b{transform:rotate(90deg)}
-.senior-subnav{padding:0 0 7px 40px;display:grid;gap:3px}
-body:has(#seniorBottomNav) .senior-subnav button{background:#355da8;color:#fff;text-align:left;border-radius:6px;padding:9px 11px;box-shadow:none;font-size:13px}
-body:has(#seniorBottomNav) .senior-subnav button.active{background:#6b8bd0;border-left:3px solid #ffe34a}
-body:has(#seniorBottomNav) .content{padding:24px;max-width:1600px}
-body:has(#seniorBottomNav) .head h1{color:#1b2e50}
-.senior-bottom-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;min-height:64px;background:#fff;border-top:1px solid #e3e8f0;box-shadow:0 -4px 18px #142b4d12;display:grid;grid-template-columns:repeat(3,1fr);padding:5px 6px calc(5px + env(safe-area-inset-bottom))}
-.senior-bottom-nav button{background:transparent;color:#5e6a7b;box-shadow:none;border-radius:7px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;white-space:nowrap}
-.senior-bottom-nav button span{font-size:22px;line-height:1.1}
-.senior-bottom-nav button:first-child{color:#38669d}
-.senior-bottom-nav button:hover{background:#f2f5fb;transform:none;box-shadow:none}
-@media(max-width:850px){
- body:has(#seniorBottomNav) .layout{grid-template-columns:1fr;padding-bottom:68px}
- body:has(#seniorBottomNav) aside{display:none;position:fixed;top:64px;bottom:64px;left:0;width:min(67vw,290px);z-index:15;overflow:auto;box-shadow:12px 0 30px #0c1f3d44}
- body:has(#seniorBottomNav) .layout.open aside{display:block}
- body:has(#seniorBottomNav) .content{padding:16px 12px 24px}
- .senior-bottom-nav{min-height:66px}
- .senior-bottom-nav button{font-size:11px}
-}
-</style></head><body><h2>'+esc(school?.name||'School')+' — STUDENT REGISTER</h2><p>Class: '+esc($('studentRegisterGrade')?.value||'All classes')+' | Stream: '+esc($('studentRegisterStream')?.value||'All streams')+' | Total: '+rows.length+'</p><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
+  w.document.write('<!doctype html><html><head><title>Student Register</title><style>body{font:12px Arial;padding:22px}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#eef2f7}</style></head><body><h2>'+esc(school?.name||'School')+' — STUDENT REGISTER</h2><p>Class: '+esc($('studentRegisterGrade')?.value||'All classes')+' | Stream: '+esc($('studentRegisterStream')?.value||'All streams')+' | Total: '+rows.length+'</p><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();
  }
 });
 
