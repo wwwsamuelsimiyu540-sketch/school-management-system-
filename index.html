@@ -1103,10 +1103,10 @@ function primaryTeacherDashboard(){
  return '<div class="primary-dashboard">'+header('Primary School Teacher Portal','Class-teacher workspace • Grades 1–6')+panel('My class overview','<div class="stats">'+stat('Assigned learners',learners.length)+stat('Learning areas',subjects.length)+stat('Submitted results',submitted.length)+stat('Attendance records',attendance.length)+'</div>')+panel('My class list','<p class="muted small">Learner access follows the classes and streams assigned to your teacher account.</p>'+table(['Grade','Assigned learners'],gradeRows))+panel('Daily class-teacher actions',buttons)+panel('Learner care and communication','<p class="muted small">Record attendance, monitor learner progress, communicate with parents and manage authorised class-level payment and book records. Access remains limited to your assigned responsibilities.</p>')+teacherPerformanceCharts()+'</div>';
 }
 function primaryAdministratorDashboard(){
- const learners=(data.students||[]).filter(x=>level(x.grade)==='Primary');
+ const learners=(data.students||[]).filter(x=>['Pre-Primary','Primary'].includes(level(x.grade)));
  const teachers=(data.staff||[]).filter(x=>x.role==='teacher');
- const classes=(data.classes||[]).filter(x=>level(x.grade)==='Primary');
- const subjects=(data.subjects||[]).filter(x=>level(x.grade)==='Primary'||x.education_level==='Primary');
+ const classes=(data.classes||[]).filter(x=>['Pre-Primary','Primary'].includes(level(x.grade)));
+ const subjects=(data.subjects||[]).filter(x=>['Pre-Primary','Primary'].includes(level(x.grade))||['Pre-Primary','Primary'].includes(x.education_level));
  const marks=(data.marks||[]).filter(x=>x.status==='submitted'&&learners.some(st=>String(st.id)===String(x.student_id)));
  const attendance=(data.attendance||[]).filter(x=>learners.some(st=>String(st.id)===String(x.student_id)));
  const actions=[['Students','Learner registration'],['Teachers','Teaching staff'],['Classes & Streams','Manage classes'],['Subjects','Learning areas'],['Attendance','Daily attendance'],['Timetable','Class timetable'],['Examinations','Assessment setup'],['Marks Entry','Enter results'],['Learning Resources','Teaching resources'],['Learner Portfolio','Learner evidence'],['Printouts & Views','Learner reports']];
