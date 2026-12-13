@@ -37,13 +37,18 @@ Deno.serve(async (req) => {
   const grade = typeof body.grade === "string" ? body.grade.trim() : "";
   const stream = typeof body.stream === "string" ? body.stream.trim() : "";
   const subjectIds = Array.isArray(body.subject_ids) ? [...new Set(body.subject_ids.filter((v): v is string => typeof v === "string" && v.length > 0))] : (typeof body.subject_id === "string" && body.subject_id ? [body.subject_id] : []);
+  const teachingSubjects = Array.isArray(body.teaching_subjects) ? [...new Set(body.teaching_subjects.filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean))] : [];
   const hasAssignment = Boolean(grade || stream || subjectIds.length);
-  if (fullName.length < 2 || fullName.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || (hasAssignment && (!grade || !stream || subjectIds.length < 1 || subjectIds.length > 30))) {
-    return response({ error: "Enter the teacher's name, valid email, temporary password (at least 10 characters) and staff number. If adding an initial teaching assignment, also provide a grade, stream and subject." }, 400);
+  if (fullName.length < 2 || fullName.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || teachingSubjects.length < 2 || teachingSubjects.length > 30 || (hasAssignment && (!grade || !stream || subjectIds.length < 1 || subjectIds.length > 30))) {
+    return response({ error: "Enter the teacher's name, valid email, temporary password (at least 10 characters), staff number and at least two teaching subjects. If adding an initial class assignment, also provide a grade, stream and subject." }, 400);
   }
   if (gender && !["Female", "Male", "Prefer not to say"].includes(gender)) return response({ error: "Choose a valid gender option." }, 400);
   const { data: school, error: schoolError } = await admin.from("schools").select("id,status,school_level").eq("id", actor.school_id).maybeSingle();
   if (schoolError || !school || school.status !== "approved") return response({ error: "Your school must be approved before teacher accounts can be registered." }, 403);
+  const { data: configuredSubjects, error: configuredSubjectsError } = await admin.from("subjects").select("name").eq("school_id", actor.school_id);
+  if (configuredSubjectsError) return response({ error: "Could not verify the school's subject list." }, 500);
+  const availableSubjectNames = new Set((configuredSubjects || []).map((x) => String(x.name || "").trim().toLowerCase()).filter(Boolean));
+  if (teachingSubjects.some((name) => !availableSubjectNames.has(name.toLowerCase()))) return response({ error: "Choose teaching subjects from the subjects configured by this school." }, 400);
   let expectedLevel: string | null = null;
   if (hasAssignment) {
     expectedLevel = grade === "PP1" || grade === "PP2" ? "Pre-Primary" : /^Grade [1-6]$/.test(grade) ? "Primary" : /^Grade [7-9]$/.test(grade) ? "Junior School" : /^Grade (10|11|12)$/.test(grade) ? "Senior School" : null;
@@ -61,7 +66,8 @@ Deno.serve(async (req) => {
   if (createError || !created.user) return response({ error: createError?.message || "Could not create the teacher login." }, 400);
   const { error: profileError } = await admin.from("profiles").upsert({
     id: created.user.id, school_id: actor.school_id, full_name: fullName, role: "teacher",
-    phone: phone || null, staff_no: staffNo, tsc_no: tscNo || null, gender: gender || null
+    phone: phone || null, staff_no: staffNo, tsc_no: tscNo || null, gender: gender || null,
+    teaching_subjects: teachingSubjects
   }, { onConflict: "id" });
   if (profileError) {
     await admin.auth.admin.deleteUser(created.user.id);
@@ -78,7 +84,7 @@ Deno.serve(async (req) => {
   }
   await admin.from("platform_activity_log").insert({
     actor_id: authData.user.id, school_id: actor.school_id, action: "teacher_registered",
-    details: { teacher_id: created.user.id, staff_no: staffNo, grade, stream, subject_ids: subjectIds }
+    details: { teacher_id: created.user.id, staff_no: staffNo, teaching_subjects: teachingSubjects, grade, stream, subject_ids: subjectIds }
   });
-  return response({ success: true, teacher_id: created.user.id, message: "Teacher account registered and all selected subject assignments saved." }, 201);
+  return response({ success: true, teacher_id: created.user.id, teaching_subjects: teachingSubjects, message: "Teacher account registered and teaching subjects saved." }, 201);
 });
