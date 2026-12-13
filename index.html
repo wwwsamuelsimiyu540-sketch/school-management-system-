@@ -471,44 +471,56 @@ function drawNav(){
  if(profile.role!=='developer')items=items.filter(x=>!((data.userPermissions||[]).some(p=>p.user_id===user.id&&p.permission_key==='page:'+x&&!p.allowed)));
  if(profile.role==='administrator'&&(isPrimarySchoolOnly()||isJuniorSchoolOnly()))items=items.filter(x=>!['Finance & Accounting','Staff Payroll','Expenses & Bursaries','Suppliers & Procurement','Inventory','Library','My Library'].includes(x));
  const senior=profile.role==='administrator'&&isSeniorSchoolOnly();
+ const primaryAdmin=profile.role==='administrator'&&isPrimarySchoolOnly();
+ const juniorAdmin=profile.role==='administrator'&&isJuniorSchoolOnly();
  if(senior)items.push('Manage Exams','Subject Paper Ratio',"My Classes' Exams",'Joint Exams');
  const button=(label,target,icon='')=>'<button type="button" class="'+(page===target?'active':'')+'" data-p="'+esc(target)+'"><span class="senior-nav-icon">'+icon+'</span><span>'+esc(label)+'</span></button>';
  const group=(label,targets,icon)=>'<details class="senior-nav-group" '+(targets.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">'+icon+'</span><span>'+label+'</span><b>›</b></summary><div class="senior-subnav">'+targets.filter(x=>items.includes(x)).map(x=>button(x,x)).join('')+'</div></details>';
- if(senior){
-  nav.innerHTML=
-   button('Dashboard','Dashboard','▦')+
-   group('School Setup',['School Settings','Students','Teachers','Subjects','Curriculum & Learning Areas','Grading System'],'◇')+
-   group('Classes',['Classes & Streams'],'▣')+
-   group('Exams',['Manage Exams','Subject Paper Ratio',"My Classes' Exams",'Joint Exams','Examinations','Marks Entry','Academic Analysis'],'▤')+
-   button('Printouts & Views','Printouts & Views','▧')+
-   button('Messages','Communication Centre','▱')+
-   button('Timetable','Timetable','▦')+
-   group('Settings',['School Settings','User Access & Audit'],'⚙');
+ if(senior||primaryAdmin||juniorAdmin){
+  let groups;
+  if(senior)groups=[
+   ['School Setup',['School Settings','Students','Teachers','Subjects','Curriculum & Learning Areas','Grading System'],'◇'],
+   ['Classes',['Classes & Streams'],'▣'],
+   ['Exams',['Manage Exams','Subject Paper Ratio',"My Classes' Exams",'Joint Exams','Examinations','Marks Entry','Academic Analysis'],'▤'],
+   ['Reports & Communication',['Printouts & Views','Communication Centre'],'▧'],
+   ['Daily Operations',['Timetable','Attendance','School Calendar'],'▦'],
+   ['Settings',['User Access & Audit'],'⚙']
+  ];
+  else if(primaryAdmin)groups=[
+   ['Home',['Dashboard'],'▦'],
+   ['Learners & Families',['Students','Admissions & Transfers','Parents & Guardians'],'♧'],
+   ['Class Teachers & Staff',['Teachers','Staff Directory'],'♙'],
+   ['Classes & Learning Areas',['Classes & Streams','Subjects','Curriculum & Learning Areas'],'▣'],
+   ['Classroom Activities',['Attendance','Timetable','School Calendar'],'▦'],
+   ['CBC Assessment & Learner Development',['Examinations','Marks Entry','Grading System','Rubrics & Competencies','Core Competencies & Values','Learner Portfolio'],'▤'],
+   ['Reports & Printing',['Printouts & Views','Academic Reports','School Reports'],'▧'],
+   ['School Communication & Settings',['Communication Centre','SMS & Notifications','School Settings','User Access & Audit'],'⚙']
+  ];
+  else groups=[
+   ['Home',['Dashboard'],'▦'],
+   ['Learners & Families',['Students','Admissions & Transfers','Parents & Guardians'],'♧'],
+   ['Teaching Staff & Allocation',['Teachers','Staff Directory','Classes & Streams'],'♙'],
+   ['Learning Areas & Curriculum',['Subjects','Curriculum & Learning Areas'],'▣'],
+   ['CBE Assessment & Progress',['Examinations','Marks Entry','Grading System','Rubrics & Competencies','Core Competencies & Values','Learner Portfolio'],'▤'],
+   ['Daily School Activities',['Attendance','Timetable','School Calendar'],'▦'],
+   ['Learning Support',['Learning Resources','Learning Assignments','Quizzes & Learner Progress'],'◇'],
+   ['Reports & Communication',['Printouts & Views','Academic Reports','School Reports','Communication Centre','SMS & Notifications'],'▧'],
+   ['School Settings',['School Settings','User Access & Audit'],'⚙']
+  ];
+  nav.innerHTML=groups.map(g=>group(g[0],g[1],g[2])).join('');
   let bottom=$('seniorBottomNav');
-  if(!bottom){
-   bottom=document.createElement('nav');bottom.id='seniorBottomNav';bottom.className='senior-bottom-nav';
-   bottom.innerHTML='<button type="button" data-bottom="admin"><span>▣</span>Admin dashboard</button><button type="button" data-bottom="teacher"><span>♙</span>Teacher dashboard</button><button type="button" data-bottom="modules"><span>◇</span>Module Information</button>';
-   $('app').appendChild(bottom);
-  }
+  if(!bottom){bottom=document.createElement('nav');bottom.id='seniorBottomNav';bottom.className='senior-bottom-nav';$('app').appendChild(bottom)}
+  if(senior)bottom.innerHTML='<button type="button" data-bottom="admin"><span>▣</span>Admin dashboard</button><button type="button" data-bottom="teacher"><span>♙</span>Teacher dashboard</button><button type="button" data-bottom="modules"><span>◇</span>Module Information</button>';
+  else bottom.innerHTML='<button type="button" data-bottom="admin"><span>▣</span>Admin dashboard</button><button type="button" data-bottom="timetable"><span>▦</span>Timetable</button><button type="button" data-bottom="reports"><span>▧</span>Printouts & Views</button>';
   bottom.querySelector('[data-bottom="admin"]').onclick=()=>go('Dashboard');
-  bottom.querySelector('[data-bottom="teacher"]').onclick=()=>go('Teacher Dashboard');
-  bottom.querySelector('[data-bottom="modules"]').onclick=()=>go('Module Information');
+  if(senior){bottom.querySelector('[data-bottom="teacher"]').onclick=()=>go('Teacher Dashboard');bottom.querySelector('[data-bottom="modules"]').onclick=()=>go('Module Information')}
+  else{bottom.querySelector('[data-bottom="timetable"]').onclick=()=>go('Timetable');bottom.querySelector('[data-bottom="reports"]').onclick=()=>go('Printouts & Views')}
  }else{
   const bottom=$('seniorBottomNav');if(bottom)bottom.remove();
   const renderGroup=(title,names,open=false)=>'<details class="nav-group" '+(open?'open':'')+'><summary>'+esc(title)+'<span>⌄</span></summary><div class="nav-group-items">'+names.filter(x=>items.includes(x)).map(x=>'<button class="'+(x===page?'active':'')+'" data-p="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></details>';
   if(profile.role==='developer'){
    const groups=[['Platform Management',['Dashboard','Schools','Users','Platform Reports','Subscriptions']],['Monitoring & Security',['System Analytics','System Health','Security & Audit Logs','Incidents & Errors','Data Quality','Database & Backups']],['Tools & Services',['Demo Centre','Support Centre','Platform Settings','Feature Management','Notifications','Privacy Requests','Integrations','Scheduled Tasks','Release History']]];
    $('nav').innerHTML=groups.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('');
-  }else if(profile.role==='administrator'){
-   const primary=isPrimarySchoolOnly()?[
-    ['Home',['Dashboard']],['Learners',['Students','Admissions & Transfers','Parents & Guardians']],['Class Teachers',['Teachers','Staff Directory']],['Classes & Learning Areas',['Classes & Streams','Subjects','Curriculum & Learning Areas']],['Daily Classroom Activities',['Attendance','Timetable','School Calendar']],['Assessments & Progress',['Examinations','Marks Entry','Grading System','Rubrics & Competencies','Core Competencies & Values','Learner Portfolio']],['Reports & Printing',['Printouts & Views','Academic Reports','School Reports']]
-   ]:isJuniorSchoolOnly()?[
-    ['Home',['Dashboard']],['Learners',['Students','Admissions & Transfers','Parents & Guardians']],['Teaching Staff',['Teachers','Staff Directory']],['Classes & Learning Areas',['Classes & Streams','Subjects','Curriculum & Learning Areas']],['Assessments',['Examinations','Marks Entry','Grading System','Rubrics & Competencies','Core Competencies & Values']],['Daily School Activities',['Attendance','Timetable','School Calendar']],['Learner Progress',['Learner Portfolio','Learning Resources','Learning Assignments','Quizzes & Learner Progress']],['Reports & Printing',['Printouts & Views','Academic Reports','School Reports']]
-   ]:[
-    ['Home',['Dashboard']],['Learners',['Students','Admissions & Transfers','Parents & Guardians']],['Teaching Staff',['Teachers','Staff Directory']],['Classes & Learning Areas',['Classes & Streams','Subjects','Curriculum & Learning Areas']],['Assessments',['Examinations','Marks Entry','Grading System']],['Daily School Activities',['Attendance','Timetable','School Calendar']],['Reports & Printing',['Printouts & Views','Academic Reports','School Reports']]
-   ];
-   const used=new Set(primary.flatMap(g=>g[1])),more=items.filter(x=>!used.has(x));
-   $('nav').innerHTML=primary.map(g=>renderGroup(g[0],g[1],g[1].includes(page))).join('')+(more.length?renderGroup('More',more,more.includes(page)):'');
   }else $('nav').innerHTML=items.map(x=>'<button class="'+(x===page?'active':'')+'" data-p="'+esc(x)+'">'+esc(x)+'</button>').join('');
  }
  nav.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
