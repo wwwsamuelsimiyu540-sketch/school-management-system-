@@ -208,6 +208,55 @@ body:has(#seniorBottomNav) .head h1{color:#1b2e50}
  .senior-bottom-nav button{font-size:11px}
 }
 
+
+/* Public login overview and live platform statistics */
+.login{grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:clamp(20px,3vw,42px);align-items:center}
+.login .welcome{min-width:0;max-width:980px}
+.public-overview{margin-top:25px;max-width:940px}
+.public-overview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.public-overview-heading h2{font-size:clamp(19px,2vw,25px);margin:4px 0 0;color:#fff;letter-spacing:-.025em}
+.public-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#bcd5ff}
+.public-live{font-size:10px;color:#d9e8ff;white-space:nowrap}
+.public-live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#54e1ae;margin-right:5px;box-shadow:0 0 0 4px #54e1ae22}
+.public-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:11px}
+.public-stat{padding:13px 12px;border:1px solid #ffffff2b;background:linear-gradient(145deg,#ffffff20,#ffffff0d);border-radius:13px;min-width:0;backdrop-filter:blur(8px)}
+.public-stat span,.public-stat small{display:block;color:#dceaff;font-size:10px;line-height:1.35}
+.public-stat strong{display:block;color:#fff;font-size:clamp(22px,2.5vw,31px);line-height:1.15;margin:6px 0;font-weight:850;letter-spacing:-.04em}
+.public-stat small{color:#b9d0f4;font-size:9px}
+.public-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.public-chart{background:#fff;border:1px solid #ffffffb8;border-radius:13px;padding:12px 13px;min-width:0;box-shadow:0 8px 25px #00183a18}
+.public-chart h3{font-size:12px;color:#18345c;margin:0 0 3px}
+.public-chart>p{font-size:10px;color:#75849b;margin:0 0 4px}
+.public-chart-canvas{width:100%;min-height:142px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.public-chart-canvas svg{width:100%;height:auto;display:block;overflow:visible}
+.public-chart-canvas>span{font-size:11px;color:#78869a;text-align:center}
+.public-system-summary{margin-top:10px;padding:13px 15px;border:1px solid #ffffff2b;border-radius:13px;background:#ffffff12}
+.public-system-summary b{font-size:12px;color:#fff}
+.public-system-summary p{font-size:11px;line-height:1.55;color:#d9e8ff;margin:5px 0 0}
+@media(max-width:1100px) and (min-width:851px){.login{grid-template-columns:minmax(0,1fr) 360px;padding:3vw;gap:20px}.public-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.public-chart-canvas{min-height:125px}}
+@media(max-width:850px){
+ .login{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;align-items:start;padding:16px;min-height:100vh}
+ .login .welcome{display:block;max-width:none}
+ .login .welcome>.brand{font-size:14px}
+ .login .welcome h1{font-size:clamp(27px,7vw,38px);margin:12px 0 8px}
+ .login .welcome>p{font-size:12px;line-height:1.45;margin:7px 0;max-width:none}
+ .public-overview{margin-top:14px}
+ .public-overview-heading{align-items:center;margin-bottom:9px}
+ .public-overview-heading h2{font-size:18px}
+ .public-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+ .public-stat{padding:10px}
+ .public-stat strong{font-size:25px;margin:4px 0}
+ .public-chart-grid{gap:7px}
+ .public-chart{padding:9px;border-radius:10px}
+ .public-chart h3{font-size:11px}
+ .public-chart>p{font-size:9px}
+ .public-chart-canvas{min-height:105px}
+ .public-system-summary{padding:10px;margin-top:8px}
+ .public-system-summary p{font-size:10px}
+ .login>.card{max-width:520px;width:100%;margin:0 auto;padding:20px}
+}
+@media(max-width:390px){.public-live{font-size:9px}.public-chart-canvas{min-height:95px}.public-chart{padding:8px}}
+
 </style><script>
 window.addEventListener('error',function(e){if(!e.error)return;const message='JavaScript error: '+(e.message||'Unknown error')+'. Refresh the page and try again.';const show=function(){const app=document.getElementById('app'),auth=document.getElementById('auth'),content=document.getElementById('content'),msg=document.getElementById('authmsg');document.body.classList.remove('auth-pending');if(app&&!app.classList.contains('hidden')&&content){content.innerHTML='<section class="panel"><h2>Dashboard could not finish loading</h2><p class="msg error"></p><button type="button" onclick="location.reload()">Refresh system</button></section>';content.querySelector('.msg').textContent=message;return}if(auth)auth.classList.remove('hidden');if(msg){msg.className='msg error';msg.textContent=message}};if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true})});
 window.addEventListener('unhandledrejection',function(e){const reason=e.reason;const message='Startup error: '+(reason&&reason.message?reason.message:String(reason||'Unknown error'))+'. Refresh the page and try again.';const show=function(){const app=document.getElementById('app'),auth=document.getElementById('auth'),content=document.getElementById('content'),msg=document.getElementById('authmsg');document.body.classList.remove('auth-pending');if(app&&!app.classList.contains('hidden')&&content){content.innerHTML='<section class="panel"><h2>Dashboard could not finish loading</h2><p class="msg error"></p><button type="button" onclick="location.reload()">Refresh system</button></section>';content.querySelector('.msg').textContent=message;return}if(auth)auth.classList.remove('hidden');if(msg){msg.className='msg error';msg.textContent=message}};if(document.body)show();else document.addEventListener('DOMContentLoaded',show,{once:true})});
@@ -272,11 +321,68 @@ tbody tr:hover td{background:#f8faff}
 @media print{.top,.layout>aside,.actions{display:none!important}.layout{display:block}.content{max-width:none;padding:0}.panel,.stat{box-shadow:none!important}}
 </style>
 </head><body class="auth-pending">
-<section id="auth" class="login"><div class="welcome"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h1>One school.<br>One connected system.</h1><p>Manage your school from admission and academic records to examinations, CBE assessments, finance, inventory, timetables and e-learning. Each user gets a workspace matched to their responsibilities.</p><p>✓ Multi-school management　✓ Role-based portals　✓ Web and mobile ready</p></div><div class="card"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h2 id="authTitle">Sign in to your account</h2><p class="muted" id="authSub">Enter your registered email and password to continue to your school workspace.</p><form id="authForm"><div id="namebox" class="hidden"><label>Full name</label><input id="name"></div><label>Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false"><label>Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password"><button id="submit" type="submit" style="width:100%;margin-top:15px">Sign in</button></form><div class="actions"><button id="toggle" class="secondary" type="button">Create account</button><button id="reset" class="secondary" type="button">Reset password</button></div><div id="authmsg"></div><p class="small muted">New accounts do not choose their own privileged role. Ask your developer or administrator to assign your school and access role.</p></div></section>
+<section id="auth" class="login"><div class="welcome"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h1>One school.<br>One connected system.</h1><p>Manage your school from admission and academic records to examinations, CBE assessments, finance, inventory, timetables and e-learning. Each user gets a workspace matched to their responsibilities.</p><p>✓ Multi-school management　✓ Role-based portals　✓ Web and mobile ready</p>
+<div class="public-overview">
+ <div class="public-overview-heading"><div><span class="public-eyebrow">SYSTEM AT A GLANCE</span><h2>Our growing school community</h2></div><span class="public-live"><i></i> Live database totals</span></div>
+ <div class="public-stat-grid">
+  <div class="public-stat"><span>Registered schools</span><strong id="overviewSchools">—</strong><small>Schools on the platform</small></div>
+  <div class="public-stat"><span>System users</span><strong id="overviewUsers">—</strong><small>All registered user accounts</small></div>
+  <div class="public-stat"><span>Registered students</span><strong id="overviewStudents">—</strong><small>Learner records across schools</small></div>
+  <div class="public-stat"><span>Active schools</span><strong id="overviewActive">—</strong><small>Approved schools</small></div>
+ </div>
+ <div class="public-chart-grid">
+  <section class="public-chart"><h3>Schools by education level</h3><p>Distribution of registered schools</p><div id="overviewSchoolsChart" class="public-chart-canvas"><span>Loading chart…</span></div></section>
+  <section class="public-chart"><h3>Users by role</h3><p>Accounts across the system</p><div id="overviewUsersChart" class="public-chart-canvas"><span>Loading chart…</span></div></section>
+  <section class="public-chart"><h3>Students by education level</h3><p>Student enrolment distribution</p><div id="overviewStudentsChart" class="public-chart-canvas"><span>Loading chart…</span></div></section>
+  <section class="public-chart"><h3>Monthly registrations</h3><p>Schools, users and students added</p><div id="overviewMonthlyChart" class="public-chart-canvas"><span>Loading chart…</span></div></section>
+ </div>
+ <div class="public-system-summary"><b>One connected school management platform</b><p>My School System Manager brings school administration, admissions, student records, teachers, classes, CBC/CBE curriculum, examinations, marks, academic reports, timetables, finance, communication and learning services into one secure system. Each school and user receives access to the tools relevant to their role and school level.</p></div>
+</div>
+</div><div class="card"><div class="brand"><span class="logo">🎓</span> My School System Manager</div><h2 id="authTitle">Sign in to your account</h2><p class="muted" id="authSub">Enter your registered email and password to continue to your school workspace.</p><form id="authForm"><div id="namebox" class="hidden"><label>Full name</label><input id="name"></div><label>Email</label><input id="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false"><label>Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password"><button id="submit" type="submit" style="width:100%;margin-top:15px">Sign in</button></form><div class="actions"><button id="toggle" class="secondary" type="button">Create account</button><button id="reset" class="secondary" type="button">Reset password</button></div><div id="authmsg"></div><p class="small muted">New accounts do not choose their own privileged role. Ask your developer or administrator to assign your school and access role.</p></div></section>
 <section id="app" class="app hidden"><header class="top"><div class="brand"><button id="hamb" class="secondary mobile">☰</button><span class="logo">🎓</span> My School System Manager</div><div><span id="badge" class="muted"></span> <button id="logout" class="secondary">Log out</button></div></header><div id="layout" class="layout"><aside><div class="brand">My Workspace</div><div class="who"><b id="uname"></b><br><span id="urole"></span></div><nav id="nav" class="nav"></nav></aside><main id="content" class="content"></main></div></section>
 <script>
 const sb=window.supabase.createClient('https://emdmnimxeoifgobzuglx.supabase.co','sb_publishable_ewvNnOPh_pGROM_f_rp1Sg_bWGi5OAV');
 const $=x=>document.getElementById(x), esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function publicNumber(v){return Number(v||0).toLocaleString('en-KE')}
+function publicBarChart(items){
+ const rows=(items||[]).filter(x=>x&&x.label!==undefined).slice(0,7),w=520,h=150,left=30,right=10,top=12,bottom=43,plotH=h-top-bottom,slot=(w-left-right)/Math.max(rows.length,1),bw=Math.min(38,slot*.58),max=Math.max(1,...rows.map(x=>Number(x.value)||0));
+ if(!rows.length)return '<span>Records will appear as schools and users are added.</span>';
+ const grid=[0,.5,1].map(f=>{const y=top+plotH*(1-f);return '<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="#e8edf5"/>'}).join('');
+ const bars=rows.map((x,i)=>{const v=Math.max(0,Number(x.value)||0),bh=plotH*v/max,bx=left+i*slot+(slot-bw)/2,by=top+plotH-bh,label=String(x.label),short=label.length>11?label.slice(0,9)+'…':label;return '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+Math.max(1,bh)+'" rx="4" fill="#4778ef"><title>'+esc(label)+': '+v+'</title></rect><text x="'+(bx+bw/2)+'" y="'+Math.max(9,by-4)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#24416c">'+v+'</text><text x="'+(bx+bw/2)+'" y="'+(top+plotH+15)+'" text-anchor="end" transform="rotate(-30 '+(bx+bw/2)+' '+(top+plotH+15)+')" font-size="9" fill="#65758d">'+esc(short)+'</text>'}).join('');
+ return '<svg role="img" aria-label="Bar chart" viewBox="0 0 '+w+' '+h+'">'+grid+bars+'</svg>';
+}
+function publicLineChart(items){
+ const rows=(items||[]).slice(-12),w=520,h=150,left=30,right=12,top=14,bottom=30,plotH=h-top-bottom,max=Math.max(1,...rows.map(x=>Number(x.value)||0));
+ if(rows.length<2)return '<span>Registration trend will appear as records are added.</span>';
+ const pts=rows.map((x,i)=>({x:left+i*(w-left-right)/(rows.length-1),y:top+plotH-(Number(x.value)||0)/max*plotH,v:Number(x.value)||0,label:String(x.label)}));
+ const grid=[0,.5,1].map(f=>{const y=top+plotH*(1-f);return '<line x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'" stroke="#e8edf5"/>'}).join('');
+ const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
+ const dots=pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3.5" fill="#13a18c"><title>'+esc(p.label)+': '+p.v+'</title></circle><text x="'+p.x+'" y="'+(top+plotH+17)+'" text-anchor="middle" font-size="9" fill="#65758d">'+esc(p.label)+'</text>').join('');
+ return '<svg role="img" aria-label="Monthly registration line chart" viewBox="0 0 '+w+' '+h+'">'+grid+'<path d="'+path+'" fill="none" stroke="#13a18c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+async function loadPublicOverview(){
+ const ids=['overviewSchools','overviewUsers','overviewStudents','overviewActive'];
+ try{
+  const r=await sb.from('public_system_overview').select('total_schools,active_schools,total_users,total_students,schools_by_level,users_by_role,students_by_level,monthly_registrations,updated_at').eq('id',1).maybeSingle();
+  if(r.error)throw r.error;
+  if(!r.data)throw new Error('Public summary is not ready');
+  const d=r.data;
+  $(ids[0]).textContent=publicNumber(d.total_schools);
+  $(ids[1]).textContent=publicNumber(d.total_users);
+  $(ids[2]).textContent=publicNumber(d.total_students);
+  $(ids[3]).textContent=publicNumber(d.active_schools);
+  $('overviewSchoolsChart').innerHTML=publicBarChart(d.schools_by_level);
+  $('overviewUsersChart').innerHTML=publicBarChart(d.users_by_role);
+  $('overviewStudentsChart').innerHTML=publicBarChart(d.students_by_level);
+  $('overviewMonthlyChart').innerHTML=publicLineChart(d.monthly_registrations);
+ }catch(e){
+  ids.forEach(id=>{if($(id))$(id).textContent='—'});
+  ['overviewSchoolsChart','overviewUsersChart','overviewStudentsChart','overviewMonthlyChart'].forEach(id=>{if($(id))$(id).innerHTML='<span>Live statistics are temporarily unavailable.</span>'});
+  console.warn('Public system overview unavailable:',e.message||e);
+ }
+}
+
+loadPublicOverview();
 let developerLoadErrors=[],schoolLoadErrors=[];let user=null,profile=null,school=null,page='Dashboard',signup=false,data={students:[],classes:[],subjects:[],exams:[],marks:[],gradingScales:[],attendance:[],fees:[],charges:[],staff:[],assignments:[],announcements:[],schools:[],users:[],activity:[],subscriptions:[],tickets:[],settings:[],notifications:[],incidents:[],features:[],privacy:[],integrations:[],tasks:[],changes:[],rubricCriteria:[],rubricAssessments:[],studentLinks:[],learningPortfolios:[],timetable:[],inventory:[],inventoryTransactions:[],learningAssignments:[],learningSubmissions:[],messages:[],financialLedger:[],bankAccounts:[],bankTransactions:[],payroll:[],assets:[],transportRoutes:[],quizzes:[],quizQuestions:[],quizAttempts:[],learningProgress:[],timetableSubstitutions:[],learningSupportPlans:[],learningReflections:[],assessmentModeration:[],competencyObservations:[],learnerAccommodations:[],serviceProjects:[],suppliers:[],purchaseOrders:[],supplierInvoices:[],expenses:[],bursaries:[],libraryBooks:[],libraryLoans:[],libraryStudents:[],smsOutbox:[],learningResources:[],adminExamSchedule:[],examControls:[],studentMovements:[],admissions:[],parentContacts:[],staffRecords:[],calendarEvents:[],facilitiesRegister:[],adminAudit:[],userPermissions:[]};
 let markEntryBuffer={};
 const menus={developer:['Dashboard','Schools','Users','Platform Reports','System Analytics','Subscriptions','System Health','Security & Audit Logs','Release History','Demo Centre','Support Centre','Platform Settings','Feature Management','Notifications','Incidents & Errors','Privacy Requests','Integrations','Scheduled Tasks','Data Quality','Database & Backups'],administrator:['Dashboard','Students','Admissions & Transfers','Parents & Guardians','Teachers','Staff Directory','Classes & Streams','Subjects','Curriculum & Learning Areas','Grading System','Rubrics & Competencies','Core Competencies & Values','Learner Portfolio','Examinations','Marks Entry','Academic Analysis','Academic Reports','School Reports','Reports & Printout','Attendance','Timetable','Learning Resources','Learning Assignments','Quizzes & Learner Progress','School Calendar','Facilities & Assets','Transport Management','Boarding Management','Student Welfare','Discipline & Behaviour','Staff Leave & HR','Clubs & Co-curricular','Alumni Records','Communication Centre','User Access & Audit','SMS & Notifications','School Settings'],teacher:['Dashboard','My Classes','Timetable','Attendance','Marks Entry','Competency Assessments','Learning Resources','My Assignments','Quizzes & Learner Progress','Learner Portfolio','Core Competencies & Values','Messages','Announcements'],bursar:['Dashboard','Reports','Fee Accounts','Record Payment','Receipts','Payment History','Fee Reports','Finance & Accounting','Expenses & Bursaries','Suppliers & Procurement','Inventory','SMS & Notifications','Messages'],librarian:['Dashboard','Library','Reports','Messages'],parent:['Dashboard','My Children','My Children’s Results','My Children’s Attendance','My Children’s Learning','My Children’s Competencies','My Children’s Assignments','Timetable','Learning Resources','Quizzes & Learner Progress','Fee Statements','My Library','Messages','Announcements'],student:['Dashboard','My Profile','My Subjects','My Results','My Attendance','My Fees','Timetable','Learning Resources','My Assignments','Quizzes & Learner Progress','My Learning Portfolio','My Competency Progress','My Library','Messages','Announcements']};
