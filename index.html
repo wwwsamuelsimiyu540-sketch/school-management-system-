@@ -481,7 +481,7 @@ function drawNav(){
  if(senior)items.push('Manage Exams','Subject Paper Ratio',"My Classes' Exams",'Joint Exams');
  const button=(label,target,icon='')=>'<button type="button" class="'+(page===target?'active':'')+'" data-p="'+esc(target)+'"><span class="senior-nav-icon">'+icon+'</span><span>'+esc(label)+'</span></button>';
  const group=(label,targets,icon)=>'<details class="senior-nav-group" '+(targets.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">'+icon+'</span><span>'+label+'</span><b>›</b></summary><div class="senior-subnav">'+targets.filter(x=>items.includes(x)).map(x=>button(x,x)).join('')+'</div></details>';
- if(senior||primaryAdmin||juniorAdmin){
+ if(senior){
   let groups;
   if(senior)groups=[
    ['School Setup',['School Settings','Students','Teachers','Subjects','Curriculum & Learning Areas','Grading System'],'◇'],
