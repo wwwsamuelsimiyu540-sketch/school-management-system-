@@ -66,3 +66,14 @@
  #nav.school-ref-nav .school-ref-nav-button{font-size:12px;min-height:40px;padding:8px}
  #nav.school-ref-nav .school-ref-nav-icon{flex-basis:20px;width:20px;font-size:16px}
 }
+
+
+/* Teacher registration subject picker: visible by default and touch-friendly */
+.teacher-subject-picker{padding:0 0 10px}
+.teacher-subject-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px 4px}
+.teacher-subject-hint{padding:0 13px;margin:4px 0 8px}
+.teacher-subject-options{max-height:340px;overflow-y:auto;overscroll-behavior:contain}
+.teacher-subject-options .subject-choice{min-height:44px;touch-action:manipulation}
+.teacher-subject-options .subject-choice input[type=checkbox]{width:20px;height:20px;min-width:20px;accent-color:var(--accent);flex:0 0 20px}
+.teacher-subject-options .subject-choice:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+@media(max-width:520px){.teacher-subject-options{grid-template-columns:1fr;max-height:360px}.teacher-subject-options .subject-choice{padding:10px 12px}}
