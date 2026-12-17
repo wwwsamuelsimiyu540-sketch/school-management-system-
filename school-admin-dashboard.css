@@ -1,0 +1,47 @@
+/* Reference-inspired Primary and Junior School administrator dashboards */
+.school-ref-dashboard{--sd-navy:#10284e;--sd-blue:#1769e8;--sd-line:#e2eaf4;--sd-muted:#64748b;color:#17243a}
+.school-ref-dashboard .head{margin-bottom:16px}
+.school-ref-dashboard .ref-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.school-ref-dashboard .ref-stat{display:flex;align-items:center;gap:12px;min-width:0;background:#fff;border:1px solid var(--sd-line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #16365b0a}
+.school-ref-dashboard .ref-icon{width:45px;height:45px;display:grid;place-items:center;border-radius:12px;background:#e8f1ff;font-size:23px;flex:0 0 auto}
+.school-ref-dashboard .ref-stat:nth-child(2) .ref-icon{background:#e2f8ef}.school-ref-dashboard .ref-stat:nth-child(3) .ref-icon{background:#f0eaff}.school-ref-dashboard .ref-stat:nth-child(4) .ref-icon{background:#fff1dc}
+.school-ref-dashboard .ref-stat strong{display:block;font-size:clamp(20px,2vw,27px);line-height:1.2;color:#14294c;overflow-wrap:anywhere}
+.school-ref-dashboard .ref-stat small{display:block;color:var(--sd-muted);font-size:12px;margin-top:4px}
+.school-ref-dashboard .ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.school-ref-dashboard .ref-card{background:#fff;border:1px solid var(--sd-line);border-radius:15px;padding:15px;min-width:0;box-shadow:0 3px 12px #16365b0a;overflow:hidden}
+.school-ref-dashboard .ref-card h2{font-size:16px;margin:0 0 13px;color:#172d50;display:flex;align-items:center;gap:8px}
+.school-ref-dashboard .ref-card h2 span{font-size:19px}
+.school-ref-dashboard .ref-card .tablewrap{overflow:auto}
+.school-ref-dashboard .ref-card table{min-width:0;width:100%;font-size:12px}
+.school-ref-dashboard .ref-card th,.school-ref-dashboard .ref-card td{padding:8px 9px;font-size:12px}
+.school-ref-dashboard .ref-card .muted{color:var(--sd-muted)}
+.school-ref-dashboard .ref-bars{height:190px;display:flex;align-items:flex-end;gap:clamp(5px,1.5vw,13px);padding:12px 4px 0;border-bottom:1px solid #dce5f0;overflow-x:auto}
+.school-ref-dashboard .ref-bar-col{height:100%;min-width:28px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.school-ref-dashboard .ref-bar-col b{font-size:10px;color:#27446d}
+.school-ref-dashboard .ref-bar{width:min(34px,70%);min-height:2px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#55a3ff,#1769e8)}
+.school-ref-dashboard .ref-bar-col small{font-size:10px;color:#586981;white-space:nowrap}
+.school-ref-dashboard .ref-donut-wrap{display:flex;align-items:center;justify-content:center;gap:22px;min-height:180px;flex-wrap:wrap}
+.school-ref-dashboard .ref-donut{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;position:relative;flex:0 0 auto}
+.school-ref-dashboard .ref-donut:before{content:"";position:absolute;inset:19px;background:white;border-radius:50%}
+.school-ref-dashboard .ref-donut strong{position:relative;text-align:center;font-size:25px;color:#14294c}
+.school-ref-dashboard .ref-donut strong small{display:block;font-size:11px;font-weight:500;color:#64748b}
+.school-ref-dashboard .ref-legend{display:grid;gap:10px;font-size:12px;min-width:115px}
+.school-ref-dashboard .ref-legend span{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.school-ref-dashboard .ref-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.school-ref-dashboard .ref-progress{height:15px;background:#e8edf4;border-radius:20px;overflow:hidden;margin:16px 0 10px}
+.school-ref-dashboard .ref-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1769e8,#45a8f5)}
+.school-ref-dashboard .ref-money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-top:16px}
+.school-ref-dashboard .ref-money strong{display:block;font-size:clamp(13px,1.5vw,18px);overflow-wrap:anywhere}
+.school-ref-dashboard .ref-money small{font-size:11px;color:var(--sd-muted)}
+.school-ref-dashboard .ref-events{display:grid;gap:8px}
+.school-ref-dashboard .ref-event{display:flex;align-items:center;gap:10px;background:#f1f6ff;border-radius:9px;padding:9px;font-size:12px}
+.school-ref-dashboard .ref-event time{background:#fff;border-radius:8px;padding:7px;text-align:center;min-width:48px;font-weight:700;color:#214a80}
+.school-ref-dashboard .ref-event time small{display:block;font-size:10px;font-weight:500}
+.school-ref-dashboard .ref-activity{display:grid;gap:0}
+.school-ref-dashboard .ref-activity div{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid #edf1f6;font-size:12px}
+.school-ref-dashboard .ref-activity div:last-child{border:0}
+.school-ref-dashboard .ref-activity i{width:9px;height:9px;border-radius:50%;background:#20b879;margin-top:4px;flex:0 0 auto}
+.school-ref-dashboard .ref-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.school-ref-dashboard .ref-shortcuts button{font-size:12px;padding:9px 12px}
+@media(max-width:850px){.school-ref-dashboard .ref-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.school-ref-dashboard .ref-grid{grid-template-columns:1fr}.school-ref-dashboard .ref-card{padding:13px}}
+@media(max-width:390px){.school-ref-dashboard .ref-stat{padding:10px;gap:8px}.school-ref-dashboard .ref-icon{width:36px;height:36px;font-size:18px}.school-ref-dashboard .ref-stat strong{font-size:20px}.school-ref-dashboard .ref-money{gap:4px}}
