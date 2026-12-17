@@ -45,3 +45,24 @@
 .school-ref-dashboard .ref-shortcuts button{font-size:12px;padding:9px 12px}
 @media(max-width:850px){.school-ref-dashboard .ref-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.school-ref-dashboard .ref-grid{grid-template-columns:1fr}.school-ref-dashboard .ref-card{padding:13px}}
 @media(max-width:390px){.school-ref-dashboard .ref-stat{padding:10px;gap:8px}.school-ref-dashboard .ref-icon{width:36px;height:36px;font-size:18px}.school-ref-dashboard .ref-stat strong{font-size:20px}.school-ref-dashboard .ref-money{gap:4px}}
+
+
+/* Primary and Junior administrator navigation: compact, icon-led reference layout */
+#nav.school-ref-nav{display:flex;flex-direction:column;gap:7px;padding:8px 10px 18px}
+#nav.school-ref-nav .school-ref-nav-button{display:flex;align-items:center;gap:12px;width:100%;min-height:43px;padding:10px 13px;border:0;border-radius:11px;background:transparent;color:#eaf2ff;text-align:left;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s ease,color .18s ease}
+#nav.school-ref-nav .school-ref-nav-button:hover{background:#173d70;color:#fff}
+#nav.school-ref-nav .school-ref-nav-button.active{background:linear-gradient(105deg,#1677f2,#278cf4);color:#fff;box-shadow:0 4px 12px #061b3d55}
+#nav.school-ref-nav .school-ref-nav-icon{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;font-size:19px;font-weight:700;color:#d8eaff}
+#nav.school-ref-nav .school-ref-nav-button.active .school-ref-nav-icon{color:#fff}
+.school-ref-dashboard{width:100%;min-width:0}
+.school-ref-dashboard .head{padding:4px 2px 10px}
+.school-ref-dashboard .ref-card{transition:box-shadow .18s ease,transform .18s ease}
+.school-ref-dashboard .ref-card:hover{box-shadow:0 7px 20px #16365b12}
+.school-ref-dashboard .ref-stat{min-height:82px}
+.school-ref-dashboard .ref-card h2{font-weight:750}
+.school-ref-dashboard .ref-shortcuts button{border-radius:9px}
+@media(max-width:700px){
+ #nav.school-ref-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}
+ #nav.school-ref-nav .school-ref-nav-button{font-size:12px;min-height:40px;padding:8px}
+ #nav.school-ref-nav .school-ref-nav-icon{flex-basis:20px;width:20px;font-size:16px}
+}
