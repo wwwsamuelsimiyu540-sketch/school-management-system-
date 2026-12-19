@@ -1418,29 +1418,41 @@ function initAllSubjectMarksRegister(){
  if(!g||!t||!e||!out)return;
  const students=data.students||[],subjects=data.subjects||[],classes=data.classes||[];
  const grades=[...new Set(students.map(x=>x.grade).concat(classes.map(x=>x.grade)).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
- const options=(items)=>items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');
+ const options=items=>items.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('');
  g.innerHTML='<option value="">Select grade</option>'+options(grades.map(x=>[x,x]));
  e.innerHTML='<option value="">Select examination</option>'+options((data.exams||[]).map(x=>[x.id,[x.name,x.academic_year,x.term].filter(Boolean).join(' • ')]));
  const streams=()=>{let a=[...new Set(students.concat(classes).filter(x=>x.grade===g.value).map(x=>x.stream||'').filter(Boolean))].sort();t.innerHTML='<option value="">All streams</option>'+options(a.map(x=>[x,x]));out.innerHTML='';};
- g.onchange=streams; t.onchange=()=>out.innerHTML='';e.onchange=()=>out.innerHTML='';
+ g.onchange=streams;t.onchange=()=>out.innerHTML='';e.onchange=()=>out.innerHTML='';
+ const applicable=(sub,st)=>String(sub.grade)===String(st.grade)&&(!sub.stream||String(sub.stream)===String(st.stream||''))&&(level(st.grade)!=='Senior School'||!sub.pathway||normalizeSeniorPathway(sub.pathway)===normalizeSeniorPathway(st.pathway))&&(!sub.track||String(sub.track)===String(st.track||''));
  const build=()=>{
   if(!g.value||!e.value)throw Error('Select a grade and examination.');
-  const roster=students.filter(x=>x.grade===g.value&&(!t.value||x.stream===t.value)).sort((a,b)=>String(a.admission_no||'').localeCompare(String(b.admission_no||''),undefined,{numeric:true})||String(a.full_name||'').localeCompare(String(b.full_name||'')));
+  const all=students.filter(x=>x.grade===g.value),roster=all.filter(x=>!t.value||x.stream===t.value);
   if(!roster.length)throw Error('No students in this selection.');
-  const subs=subjects.filter(x=>x.grade===g.value&&(!x.stream||!t.value||x.stream===t.value)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const subs=subjects.filter(x=>x.grade===g.value&&roster.some(st=>applicable(x,st))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const marks=(data.marks||[]).filter(m=>m.status==='submitted'&&String(m.exam_id)===e.value);
-  const headers=['No.','Admission no.','Student name','Stream',...subs.map(x=>x.name+(x.pathway?' ('+x.pathway+')':''))];
-  let missing=0;
-  const rows=roster.map((st,i)=>[i+1,st.admission_no||'—',st.full_name||'—',st.stream||'—',...subs.map(sub=>{
-   const m=marks.find(m=>String(m.student_id)===String(st.id)&&String(m.subject_id)===String(sub.id));
-   if(!m||m.marks===null||m.marks===undefined||String(m.marks).trim()===''){missing++;return '—';}
-   return m.marks;
-  })]);
-  return {headers,rows,missing,roster,subs,heading:g.value+' / '+(t.value||'All streams'),exam:e.options[e.selectedIndex].text};
+  const calc=st=>{
+   const vals=subs.map(sub=>{if(!applicable(sub,st))return null;const m=marks.find(m=>String(m.student_id)===String(st.id)&&String(m.subject_id)===String(sub.id));return !m||m.marks==null||String(m.marks).trim()===''||!Number.isFinite(Number(m.marks))?'—':Number(m.marks)});
+   const nums=vals.filter(v=>typeof v==='number'),missing=vals.filter(v=>v==='—').length,total=nums.reduce((a,b)=>a+b,0);
+   return {st,vals,missing,count:nums.length,total,mean:nums.length?total/nums.length:null};
+  };
+  const allRows=all.map(calc);
+  const rank=(row,peers)=>row.mean===null?'—':1+peers.filter(x=>x.mean!==null&&x.mean>row.mean+1e-9).length;
+  const rows=allRows.filter(x=>!t.value||x.st.stream===t.value).map(x=>{
+   const peers=allRows.filter(y=>String(y.st.stream||'')===String(x.st.stream||'')&&(level(g.value)!=='Senior School'||normalizeSeniorPathway(y.st.pathway)===normalizeSeniorPathway(x.st.pathway)));
+   return {...x,position:rank(x,peers),overall:rank(x,allRows)};
+  }).sort((a,b)=>(a.mean===null?1:b.mean===null?-1:b.mean-a.mean)||String(a.st.full_name).localeCompare(String(b.st.full_name)));
+  const headers=['No.','Admission no.','Student name','Stream',...subs.map(x=>x.name+(x.pathway?' ('+x.pathway+')':'')),'Total','Mean %','Stream position','Grade position','Missing','Status'];
+  const body=rows.map((x,i)=>[i+1,x.st.admission_no||'—',x.st.full_name||'—',x.st.stream||'—',...x.vals.map(v=>v===null?'N/A':v),x.count?x.total:'—',x.mean===null?'—':x.mean.toFixed(1),x.position,x.overall,x.missing,x.count===0?'No marks':x.missing?'Incomplete':'Complete']);
+  const scored=rows.filter(x=>x.mean!==null),mean=scored.length?scored.reduce((a,x)=>a+x.mean,0)/scored.length:null;
+  const analysis=subs.map((sub,i)=>{const vals=rows.map(x=>x.vals[i]).filter(v=>typeof v==='number');return [sub.name,vals.length,rows.filter(x=>x.vals[i]==='—').length,vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'—',vals.length?Math.max(...vals):'—',vals.length?Math.min(...vals):'—']});
+  return {headers,rows:body,analysis,missing:rows.reduce((a,x)=>a+x.missing,0),count:rows.length,complete:rows.filter(x=>x.count>0&&!x.missing).length,noMarks:rows.filter(x=>!x.count).length,mean,heading:g.value+' / '+(t.value||'All streams'),exam:e.options[e.selectedIndex].text};
  };
- const render=()=>{try{const x=build();out.innerHTML='<h3>'+esc(x.heading)+'</h3><p>'+esc(x.exam)+'</p>'+table(x.headers,x.rows);status.textContent=x.roster.length+' students • '+x.subs.length+' subjects • '+x.missing+' missing marks. — means no submitted mark.';}catch(err){out.innerHTML='';status.textContent=err.message;}};
+ const summary=x=>'Students: '+x.count+' | Complete: '+x.complete+' | No marks: '+x.noMarks+' | Missing marks: '+x.missing+' | Class mean: '+(x.mean===null?'—':x.mean.toFixed(1)+'%');
+ const ah=['Subject','Marks received','Missing','Mean %','Highest','Lowest'];
+ const note='Positions use mean of submitted marks; ties share position. Incomplete results are provisional. N/A = not offered; — = missing. Grade position compares all streams in the grade.';
+ const render=()=>{try{const x=build();out.innerHTML='<h3>'+esc(x.heading)+'</h3><p>'+esc(x.exam)+'</p><p>'+esc(summary(x))+'</p>'+table(x.headers,x.rows)+'<h3>Subject analysis</h3>'+table(ah,x.analysis)+'<p class="muted small">'+esc(note)+'</p>';status.textContent='Marks register generated.';}catch(err){out.innerHTML='';status.textContent=err.message;}};
  $('mrGenerate').onclick=render;
- $('mrPrint').onclick=()=>{try{const x=build(),w=window.open('','_blank');if(!w)throw Error('Allow pop-ups to print.');w.document.write('<!doctype html><html><head><title>Class marks register</title><style>body{font:11px Arial;color:#172b45}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px}th{background:#edf3f8}@page{size:landscape;margin:8mm}</style></head><body><h1>'+esc(school?.name||'School')+'</h1><h2>Class marks register: '+esc(x.heading)+'</h2><p>'+esc(x.exam)+' • — = missing mark</p>'+table(x.headers,x.rows)+'</body></html>');w.document.close();w.focus();w.print();}catch(err){status.textContent=err.message;}};
+ $('mrPrint').onclick=()=>{try{const x=build();printSchoolTable('Class marks register • '+x.heading+' • '+x.exam+' • '+summary(x),x.headers,x.rows); }catch(err){status.textContent=err.message;}};
  streams();
 }
 function initAdminClassList(){
