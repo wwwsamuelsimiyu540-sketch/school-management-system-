@@ -1325,6 +1325,29 @@ function dataQualityPanel(){let duplicates=data.students.filter((x,i,a)=>a.findI
 function databasePanel(){return panel('Database inventory','<p>Connected to Supabase and read '+data.schools.length+' schools, '+data.users.length+' profiles and '+data.activity.length+' activity events with the current developer session.</p><p>Backups are not initiated from this browser because a secure server-side backup provider is not configured. Use Supabase project backup settings for verified backups.</p>')+panel('Latest activity',developerActivity(20))+panel('Recent incidents',table(['Title','Severity','Status'],data.incidents.slice(0,20).map(x=>[x.title,x.severity,x.status])))}
 function developerActivity(limit){let a=(data.activity||[]).slice(0,limit||100);return a.length?table(['Time','Action','Details','Actor'],a.map(x=>[x.created_at?new Date(x.created_at).toLocaleString():'—',x.action,JSON.stringify(x.details||{}),x.actor_id])):'<p class="muted">No platform activity has been logged yet.</p>'}
 async function logDeveloperAction(action,details){let r=await sb.from('platform_activity_log').insert({actor_id:user.id,action,details});if(r.error)throw r.error}
+function teacherAttendanceReport(){
+ const students=teacherAssignedStudents(),keys=new Set(students.map(st=>String(st.id)));
+ const records=(data.attendance||[]).filter(a=>keys.has(String(a.student_id)));
+ const date=a=>String(a.attendance_date||a.date||'').slice(0,10);
+ const rows=students.map(st=>{
+  const a=records.filter(x=>String(x.student_id)===String(st.id));
+  const count=status=>a.filter(x=>String(x.status||'').toLowerCase()===status).length;
+  const present=count('present'),absent=count('absent'),late=count('late');
+  return [st.admission_no||'—',st.full_name,st.grade,st.stream||'—',a.length,present,absent,late,a.length?(100*present/a.length).toFixed(1)+'%':'—'];
+ });
+ const headers=['Admission','Student','Grade','Stream','Recorded days','Present','Absent','Late','Present %'];
+ const detail=records.slice().sort((a,b)=>date(b).localeCompare(date(a))).map(a=>{const st=students.find(x=>String(x.id)===String(a.student_id))||{};return [date(a)||'—',st.full_name||'—',st.grade||'—',st.stream||'—',a.status||'—']});
+ return panel('Class attendance report','<p>Attendance for your assigned classes only. Present percentage uses recorded attendance days; unrecorded days are not counted as absences.</p>'+table(headers,rows)+'<h3>Daily attendance history</h3>'+table(['Date','Student','Grade','Stream','Status'],detail)+'<div class="actions"><button type="button" id="teacherAttendancePrint">Print / Save PDF</button><button type="button" id="teacherAttendanceCsv">Export CSV</button></div>');
+}
+function initTeacherAttendanceReport(){
+ const p=$('teacherAttendancePrint'),c=$('teacherAttendanceCsv');if(!p||!c||profile.role!=='teacher')return;
+ const students=teacherAssignedStudents(),records=(data.attendance||[]).filter(a=>students.some(st=>String(st.id)===String(a.student_id)));
+ const headers=['Admission','Student','Grade','Stream','Recorded days','Present','Absent','Late','Present %'];
+ const rows=students.map(st=>{const a=records.filter(x=>String(x.student_id)===String(st.id)),n=s=>a.filter(x=>String(x.status||'').toLowerCase()===s).length;return [st.admission_no||'—',st.full_name,st.grade,st.stream||'—',a.length,n('present'),n('absent'),n('late'),a.length?(100*n('present')/a.length).toFixed(1)+'%':'—']});
+ p.onclick=()=>printSchoolTable('Class teacher attendance report',headers,rows);
+ c.onclick=()=>downloadCsv('class-teacher-attendance.csv',headers,rows);
+}
+document.addEventListener('click',function(ev){if(ev.target&&(['teacherAttendancePrint','teacherAttendanceCsv'].includes(ev.target.id))){initTeacherAttendanceReport();ev.target.onclick();}});
 function teacherReportsPage(){
  const assigned=(data.assignments||[]).filter(a=>a.teacher_id===user.id),subjectIds=new Set(assigned.map(a=>String(a.subject_id))),classKeys=new Set(assigned.map(a=>String(a.grade)+'|'+String(a.stream))),students=(data.students||[]).filter(st=>classKeys.has(String(st.grade)+'|'+String(st.stream))),studentIds=new Set(students.map(st=>String(st.id))),marks=(data.marks||[]).filter(m=>m.status==='submitted'&&subjectIds.has(String(m.subject_id))&&studentIds.has(String(m.student_id)));
  const subject=id=>(data.subjects||[]).find(x=>String(x.id)===String(id))||{},exam=id=>(data.exams||[]).find(x=>String(x.id)===String(id))||{},mean=a=>a.length?a.reduce((n,m)=>n+Number(m.marks||0),0)/a.length:null,fmt=n=>n===null?'—':Number(n).toFixed(1);
@@ -1336,6 +1359,7 @@ function teacherReportsPage(){
  const studentRows=stats.slice().sort((a,b)=>(b.avg??-1)-(a.avg??-1)).map(x=>[x.st.admission_no||'—',x.st.full_name,x.st.grade,x.st.stream,x.ms.length,fmt(x.avg),x.avg===null?'No submitted marks':(gradeForMark(x.avg,x.st.grade)?.grade_label||'Not configured'),rankByStudent.get(String(x.st.id))||'—']);
  const completion=[...subjectIds].map(id=>{const eligible=students.filter(st=>assigned.some(a=>String(a.subject_id)===id&&String(a.grade)===String(st.grade)&&String(a.stream)===String(st.stream)));const submitted=new Set(marks.filter(m=>String(m.subject_id)===id).map(m=>String(m.student_id)));return [subject(id).name||'Subject',eligible.length,eligible.filter(st=>submitted.has(String(st.id))).length,eligible.filter(st=>!submitted.has(String(st.id))).length]});
  return header('My Teaching Reports','Detailed academic analysis for your assigned classes, streams and subjects')
+ +teacherAttendanceReport()
  +panel('Teaching performance overview','<div class="stats">'+stat('Assigned classes',classKeys.size)+stat('Assigned subjects',subjectIds.size)+stat('Assigned students',students.length)+stat('Submitted marks',marks.length)+'</div>')
  +panel('Subject performance analysis',table(['Subject','Submitted marks','Students assessed','Average','Highest','Lowest'],subjectRows))
  +panel('Student performance and ranking',table(['Admission','Student','Grade','Stream','Subjects assessed','Average','Achievement','Position in assigned stream'],studentRows))
