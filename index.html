@@ -483,13 +483,9 @@ function drawNav(){
  const button=(label,target,icon='')=>'<button type="button" class="'+(page===target?'active':'')+'" data-p="'+esc(target)+'"><span class="senior-nav-icon">'+icon+'</span><span>'+esc(label)+'</span></button>';
  const group=(label,targets,icon)=>'<details class="senior-nav-group" '+(targets.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">'+icon+'</span><span>'+label+'</span><b>›</b></summary><div class="senior-subnav">'+targets.filter(x=>items.includes(x)).map(x=>button(x,x)).join('')+'</div></details>';
  if(profile.role==='teacher'&&isSeniorSchoolOnly()){
- const groups=[
- ['My teaching',['My Classes','Timetable','Attendance'],'▦'],
- ['Assessment & results',['Marks Entry','Competency Assessments','Learner Portfolio','Core Competencies & Values','Reports'],'▤'],
- ['Learning resources',['Learning Resources','My Assignments','Quizzes & Learner Progress'],'◇'],
- ['Communication',['Messages','Announcements'],'✉']
- ];
- nav.innerHTML=button('Dashboard','Dashboard','▦')+groups.map(g=>group(...g)).join('');
+ const main=[['Dashboard','Home','⌂'],['My Classes','My Classes','▣'],['Attendance','Attendance','✓'],['Marks Entry','Enter Marks','✎'],['Timetable','Timetable','▦']];
+ const more=['Reports','Competency Assessments','Learner Portfolio','Core Competencies & Values','Learning Resources','My Assignments','Quizzes & Learner Progress','Messages','Announcements'];
+ nav.innerHTML=main.map(x=>button(x[1],x[0],x[2])).join('')+group('More',more,'⋯');
  nav.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>go(el.dataset.p));
  return;
  }
@@ -1189,10 +1185,10 @@ if(profile.role==='teacher'&&isSeniorSchoolOnly()){
  const classes=new Set(assigned.map(a=>String(a.grade)+'|'+String(a.stream||'')));
  const students=teacherAssignedStudents();
  const actions=[['My Classes','My classes & subjects'],['Timetable','My timetable'],['Attendance','Take attendance'],['Marks Entry','Enter marks'],['Reports','Teaching reports'],['Competency Assessments','Assess competencies']];
- return header('Senior School Teacher Dashboard','Grades 10–12 • Your teaching workspace')+
- panel('Teaching overview','<div class="stats">'+stat('Assigned classes',classes.size)+stat('Learners',students.length)+stat('Assigned subjects',new Set(assigned.map(a=>String(a.subject_id))).size)+'</div>')+
- panel('Quick actions','<div class="actions">'+actions.map(a=>'<button type="button" data-quick="'+esc(a[0])+'">'+esc(a[1])+'</button>').join('')+'</div>')+
- panel('My teaching allocation','<p class="muted">Classes, streams and subjects assigned by the school administrator.</p>'+table(['Class','Stream','Subject','Pathway'],assigned.map(a=>{const sub=(data.subjects||[]).find(x=>String(x.id)===String(a.subject_id))||{};return [a.grade,a.stream||'—',sub.name||'—',a.pathway||sub.pathway||'—']})));
+ return header('Teacher Dashboard','Senior School • Grades 10–12')+
+ panel('My teaching','<div class="stats">'+stat('Classes',classes.size)+stat('Learners',students.length)+stat('Subjects',new Set(assigned.map(a=>String(a.subject_id))).size)+'</div>')+
+ panel('Quick access','<div class="actions">'+[['My Classes','My Classes'],['Attendance','Attendance'],['Marks Entry','Enter Marks'],['Timetable','Timetable'],['Reports','Reports']].map(a=>'<button type="button" data-quick="'+esc(a[0])+'">'+esc(a[1])+'</button>').join('')+'</div>')+
+ panel('Assigned subjects','<p class="muted">Your classes and subjects.</p>'+table(['Class','Stream','Subject','Pathway'],assigned.map(a=>{const sub=(data.subjects||[]).find(x=>String(x.id)===String(a.subject_id))||{};return [a.grade,a.stream||'—',sub.name||'—',a.pathway||sub.pathway||'—']})));
 }
 if(profile.role==='teacher'&&isPrimarySchoolOnly()){
  const assigned=(data.assignments||[]).filter(a=>String(a.teacher_id)===String(user.id));
