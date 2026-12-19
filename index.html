@@ -484,8 +484,8 @@ function drawNav(){
  const group=(label,targets,icon)=>'<details class="senior-nav-group" '+(targets.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">'+icon+'</span><span>'+label+'</span><b>›</b></summary><div class="senior-subnav">'+targets.filter(x=>items.includes(x)).map(x=>button(x,x)).join('')+'</div></details>';
  if(profile.role==='teacher'&&isSeniorSchoolOnly()){
  const main=[['Dashboard','Home','⌂'],['My Classes','My Classes','▣'],['Attendance','Attendance','✓'],['Marks Entry','Enter Marks','✎'],['Timetable','Timetable','▦']];
- const more=['Reports','Competency Assessments','Learner Portfolio','Core Competencies & Values','Learning Resources','My Assignments','Quizzes & Learner Progress','Messages','Announcements'];
- nav.innerHTML=main.map(x=>button(x[1],x[0],x[2])).join('');
+ const more=['Reports','Messages','Announcements'];
+ nav.innerHTML=main.map(x=>button(x[1],x[0],x[2])).join('')+'<details class="senior-nav-group" '+(more.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">⋯</span><span>More</span><b>›</b></summary><div class="senior-subnav">'+more.filter(x=>items.includes(x)).map(x=>button(x,x)).join('')+'</div></details>';
  nav.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>go(el.dataset.p));
  return;
  }
