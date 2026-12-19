@@ -1339,15 +1339,15 @@ function teacherAttendanceReport(){
  const detail=records.slice().sort((a,b)=>date(b).localeCompare(date(a))).map(a=>{const st=students.find(x=>String(x.id)===String(a.student_id))||{};return [date(a)||'—',st.full_name||'—',st.grade||'—',st.stream||'—',a.status||'—']});
  return panel('Class attendance report','<p>Attendance for your assigned classes only. Present percentage uses recorded attendance days; unrecorded days are not counted as absences.</p>'+table(headers,rows)+'<h3>Daily attendance history</h3>'+table(['Date','Student','Grade','Stream','Status'],detail)+'<div class="actions"><button type="button" id="teacherAttendancePrint">Print / Save PDF</button><button type="button" id="teacherAttendanceCsv">Export CSV</button></div>');
 }
-function initTeacherAttendanceReport(){
+function initTeacherAttendanceReport(event){
  const p=$('teacherAttendancePrint'),c=$('teacherAttendanceCsv');if(!p||!c||profile.role!=='teacher')return;
  const students=teacherAssignedStudents(),records=(data.attendance||[]).filter(a=>students.some(st=>String(st.id)===String(a.student_id)));
  const headers=['Admission','Student','Grade','Stream','Recorded days','Present','Absent','Late','Present %'];
  const rows=students.map(st=>{const a=records.filter(x=>String(x.student_id)===String(st.id)),n=s=>a.filter(x=>String(x.status||'').toLowerCase()===s).length;return [st.admission_no||'—',st.full_name,st.grade,st.stream||'—',a.length,n('present'),n('absent'),n('late'),a.length?(100*n('present')/a.length).toFixed(1)+'%':'—']});
- p.onclick=()=>printSchoolTable('Class teacher attendance report',headers,rows);
- c.onclick=()=>downloadCsv('class-teacher-attendance.csv',headers,rows);
+ if(event.target.id==='teacherAttendancePrint')printSchoolTable('Class teacher attendance report',headers,rows);
+ else downloadCsv('class-teacher-attendance.csv',headers,rows);
 }
-document.addEventListener('click',function(ev){if(ev.target&&(['teacherAttendancePrint','teacherAttendanceCsv'].includes(ev.target.id))){initTeacherAttendanceReport();ev.target.onclick();}});
+document.addEventListener('click',function(ev){if(ev.target&&(['teacherAttendancePrint','teacherAttendanceCsv'].includes(ev.target.id))){initTeacherAttendanceReport(ev);}});
 function teacherReportsPage(){
  const assigned=(data.assignments||[]).filter(a=>a.teacher_id===user.id),subjectIds=new Set(assigned.map(a=>String(a.subject_id))),classKeys=new Set(assigned.map(a=>String(a.grade)+'|'+String(a.stream))),students=(data.students||[]).filter(st=>classKeys.has(String(st.grade)+'|'+String(st.stream))),studentIds=new Set(students.map(st=>String(st.id))),marks=(data.marks||[]).filter(m=>m.status==='submitted'&&subjectIds.has(String(m.subject_id))&&studentIds.has(String(m.student_id)));
  const subject=id=>(data.subjects||[]).find(x=>String(x.id)===String(id))||{},exam=id=>(data.exams||[]).find(x=>String(x.id)===String(id))||{},mean=a=>a.length?a.reduce((n,m)=>n+Number(m.marks||0),0)/a.length:null,fmt=n=>n===null?'—':Number(n).toFixed(1);
