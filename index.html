@@ -594,7 +594,7 @@ function timetablePage(){
  const form=canEdit?'<form id="timetableForm" class="fields"><div><label>Grade / class</label><select name="grade" id="ttGrade" required>'+grades.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></div><div><label>Stream</label><select name="stream" id="ttStream" required>'+classes.map(c=>'<option data-grade="'+esc(c.grade)+'" value="'+esc(c.stream)+'">'+esc(c.grade+' • '+c.stream)+'</option>').join('')+'</select></div><div><label>Subject</label><select name="learning_area" required>'+data.subjects.map(x=>'<option>'+esc(x.name+' • '+x.grade)+'</option>').join('')+'</select></div><div><label>Teacher</label><select name="teacher_id"><option value="">Unassigned</option>'+teachers.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+'</option>').join('')+'</select></div><div><label>Day</label><select name="day_of_week" required>'+days.map(x=>'<option>'+x+'</option>').join('')+'</select></div><div><label>Room / venue</label><input name="room" placeholder="Classroom or laboratory"></div><div><label>Start time</label><input name="start_time" type="time" required value="08:00"></div><div><label>End time</label><input name="end_time" type="time" required value="08:40"></div><div class="full"><button>Save lesson</button><div id="fm"></div></div></form>':'';
  const classOpts='<option value="">All classes</option>'+grades.map(g=>'<option>'+esc(g)+'</option>').join('');
  const streamOpts='<option value="">All streams</option>'+[...new Set(classes.map(c=>c.stream))].map(x=>'<option>'+esc(x)+'</option>').join('');
- const breaks=[{slot:'10:00–10:20',name:'Break Time'},{slot:'12:20–13:00',name:'Lunch Time'}];
+ const breaks=isPrimarySchoolOnly()?[{slot:'09:20–09:40',name:'Break 1'},{slot:'11:00–11:20',name:'Break 2'},{slot:'12:40–13:20',name:'Lunch Time'}]:[{slot:'10:00–10:20',name:'Break Time'},{slot:'12:20–13:00',name:'Lunch Time'}];
  const timeSlots=[...new Set([...entries.map(x=>String(x.start_time).slice(0,5)+'–'+String(x.end_time).slice(0,5)),...breaks.map(b=>b.slot)])].sort();
  const subjectKey=n=>String(n||'').trim().replace(/ • [^•]+$/,'').trim().toLowerCase();
  const subjectNames=[...new Set([...(data.subjects||[]).map(x=>subjectKey(x.name)),...entries.map(x=>subjectKey(x.learning_area))])].filter(Boolean).sort();
@@ -1717,7 +1717,8 @@ if($('generateTimetable'))$('generateTimetable').onclick=async()=>{
  const out=$('timetableGenMsg'),btn=$('generateTimetable');
  if(!school?.active_academic_year||!school?.active_term){out.textContent='Set the active academic year and term in School Settings first.';return}
  const year=Number(school.active_academic_year),term=school.active_term,days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
- const slots=[['08:00','08:40'],['08:40','09:20'],['09:20','10:00'],['10:20','11:00'],['11:00','11:40'],['11:40','12:20'],['13:00','13:40'],['13:40','14:20'],['14:20','15:00']];
+ const standardSlots=[['08:00','08:40'],['08:40','09:20'],['09:20','10:00'],['10:20','11:00'],['11:00','11:40'],['11:40','12:20'],['13:00','13:40'],['13:40','14:20'],['14:20','15:00']];
+ const primarySlots=[['08:00','08:40'],['08:40','09:20'],['09:40','10:20'],['10:20','11:00'],['11:20','12:00'],['12:00','12:40'],['13:20','14:00'],['14:00','14:40'],['14:40','15:20']];
  const planned=(data.timetable||[]).filter(x=>Number(x.academic_year)===year&&String(x.term)===String(term)).map(x=>({...x}));
  const teachers=(data.staff||[]).filter(t=>t.role==='teacher'&&String(t.school_id)===String(sid()));
  const norm=s=>String(s||'').trim().toLowerCase();
@@ -1735,6 +1736,7 @@ if($('generateTimetable'))$('generateTimetable').onclick=async()=>{
   if(!names.length){warnings.push(cls.grade+' '+cls.stream+': no subjects configured');continue}
   const counts=Object.fromEntries(names.map(n=>[n,0]));
   for(const x of planned.filter(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream))){const n=names.find(n=>norm(n)===norm(subjectName(x)));if(n)counts[n]++}
+  const slots=['Primary','Pre-Primary'].includes(level(cls.grade))?primarySlots:standardSlots;
   for(const day of days){for(const [start,end] of slots){
    if(planned.some(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream)&&overlaps(x,day,start,end)))continue;
    const dayCounts=Object.fromEntries(names.map(n=>[n,planned.filter(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream)&&x.day_of_week===day&&norm(subjectName(x))===norm(n)).length]));
