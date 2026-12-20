@@ -1737,7 +1737,8 @@ if($('generateTimetable'))$('generateTimetable').onclick=async()=>{
   for(const x of planned.filter(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream))){const n=names.find(n=>norm(n)===norm(subjectName(x)));if(n)counts[n]++}
   for(const day of days){for(const [start,end] of slots){
    if(planned.some(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream)&&overlaps(x,day,start,end)))continue;
-   const ranked=names.slice().sort((a,b)=>counts[a]-counts[b]);
+   const dayCounts=Object.fromEntries(names.map(n=>[n,planned.filter(x=>String(x.grade)===String(cls.grade)&&String(x.stream)===String(cls.stream)&&x.day_of_week===day&&norm(subjectName(x))===norm(n)).length]));
+   const ranked=names.slice().sort((a,b)=>dayCounts[a]-dayCounts[b]||counts[a]-counts[b]);
    let name=ranked[0];let teacher=pick(name,day,start,end);
    // Keep subject balance; a missing teacher leaves a draft lesson.
    const row={school_id:sid(),grade:cls.grade,stream:cls.stream,learning_area:name+' • '+cls.grade,teacher_id:teacher?teacher.id:null,day_of_week:day,start_time:start,end_time:end,academic_year:year,term,created_by:user.id};
