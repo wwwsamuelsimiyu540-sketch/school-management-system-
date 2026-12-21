@@ -559,7 +559,7 @@ function drawNav(){
    // Keep everyday work visible; all other permitted modules remain under More.
    const labels={'Classes & Streams':'Classes','Examinations':'Exams','Academic Analysis':'Results','School Calendar':'Events','Communication Centre':'Messages','School Settings':'Settings'};
    const icons={'Dashboard':'⌂','Students':'♧','Teachers':'♙','Classes & Streams':'▣','Subjects':'▤','Attendance':'✓','Timetable':'▦','Examinations':'▧','Marks Entry':'✎','Academic Analysis':'▥','Printouts & Views':'▧','School Settings':'⚙'};
-   const main=['Dashboard','Students','Teachers','Classes & Streams','Attendance','Timetable','Examinations','Academic Analysis','Printouts & Views'];
+   const main=['Dashboard','Students','Teachers','Classes & Streams','Attendance','Timetable','Examinations','Academic Analysis'];
    const navButton=x=>'<button type="button" class="school-ref-nav-button '+(x===page?'active':'')+'" data-p="'+esc(x)+'"><span class="school-ref-nav-icon">'+(icons[x]||'•')+'</span><span>'+esc(labels[x]||x)+'</span></button>';
    const extra=items.filter(x=>!main.includes(x));
    nav.classList.add('school-ref-nav');
