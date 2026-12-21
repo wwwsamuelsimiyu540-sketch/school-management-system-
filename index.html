@@ -563,7 +563,7 @@ function drawNav(){
    const navButton=x=>'<button type="button" class="school-ref-nav-button '+(x===page?'active':'')+'" data-p="'+esc(x)+'"><span class="school-ref-nav-icon">'+(icons[x]||'•')+'</span><span>'+esc(labels[x]||x)+'</span></button>';
    const extra=items.filter(x=>!main.includes(x));
    nav.classList.add('school-ref-nav');
-   nav.innerHTML=main.filter(x=>items.includes(x)).map(navButton).join('')+'<details class="senior-nav-group" '+(extra.includes(page)?'open':'')+'><summary><span class="senior-nav-icon">⋯</span><span>More</span><b>›</b></summary><div class="senior-subnav">'+extra.map(navButton).join('')+'</div></details>';
+   nav.innerHTML=main.filter(x=>items.includes(x)).map(navButton).join('')+extra.map(navButton).join('');
 
  }else {$('nav').classList.remove('school-ref-nav');$('nav').innerHTML=items.map(x=>'<button class="'+(x===page?'active':'')+'" data-p="'+esc(x)+'">'+esc(x)+'</button>').join('');}
  }
