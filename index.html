@@ -1598,7 +1598,7 @@ function initAllSubjectMarksRegister(){
    return {...x,position:rank(x,peers),overall:rank(x,allRows)};
   }).sort((a,b)=>(a.mean===null?1:b.mean===null?-1:b.mean-a.mean)||String(a.st.full_name).localeCompare(String(b.st.full_name)));
   const headers=['No.','Admission no.','Student name','Stream',...subs.map(x=>x.name+(x.pathway?' ('+x.pathway+')':'')),'Total','Mean %','Achievement grade','Stream position','Grade position','Missing','Status'];
-  const body=rows.map((x,i)=>[i+1,x.st.admission_no||'—',x.st.full_name||'—',x.st.stream||'—',...x.vals.map(v=>v===null?'N/A':v),x.count?x.total:'—',x.mean===null?'—':x.mean.toFixed(1),x.mean===null?'—':(gradeForMark(x.mean,g.value)?.grade_label||gradeForMark(x.mean,g.value)?.grade||'Not configured'),x.position,x.overall,x.missing,x.count===0?'No marks':x.missing?'Incomplete':'Complete']);
+  const body=rows.map((x,i)=>[i+1,x.st.admission_no||'—',x.st.full_name||'—',x.st.stream||'—',...x.vals.map(v=>{if(v===null)return 'N/A';if(v==='—')return '—';const gr=gradeForMark(v,g.value);return String(v)+(gr?' ('+(gr.grade_label||gr.grade||'')+')':'');}),x.count?x.total:'—',x.mean===null?'—':x.mean.toFixed(1),x.mean===null?'—':(gradeForMark(x.mean,g.value)?.grade_label||gradeForMark(x.mean,g.value)?.grade||'Not configured'),x.position,x.overall,x.missing,x.count===0?'No marks':x.missing?'Incomplete':'Complete']);
   const scored=rows.filter(x=>x.mean!==null),mean=scored.length?scored.reduce((a,x)=>a+x.mean,0)/scored.length:null;
   const analysis=subs.map((sub,i)=>{const vals=rows.map(x=>x.vals[i]).filter(v=>typeof v==='number');return [sub.name,vals.length,rows.filter(x=>x.vals[i]==='—').length,vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'—',vals.length?Math.max(...vals):'—',vals.length?Math.min(...vals):'—']});
   const distribution={};rows.forEach(x=>{const key=x.mean===null?'No marks':(gradeForMark(x.mean,g.value)?.grade_label||'Not configured');distribution[key]=(distribution[key]||0)+1;});
@@ -1607,7 +1607,7 @@ function initAllSubjectMarksRegister(){
  };
  const summary=x=>'Students: '+x.count+' | Complete: '+x.complete+' | No marks: '+x.noMarks+' | Missing marks: '+x.missing+' | Class mean: '+(x.mean===null?'—':x.mean.toFixed(1)+'%');
  const ah=['Subject','Marks received','Missing','Mean %','Highest','Lowest'];
- const note='Positions use mean of submitted marks; ties share position. Incomplete results are provisional. N/A = not offered; — = missing. Grade position compares all streams in the grade.';
+ const note='Positions use mean of submitted marks; ties share position. Incomplete results are provisional. Each subject shows its mark and assessment grade. N/A = not offered; — = missing. Grade position compares all streams in the grade.';
  const render=()=>{try{const x=build();out.innerHTML='<h3>'+esc(x.heading)+'</h3><p>'+esc(x.exam)+'</p><p>'+esc(summary(x))+'</p>'+table(x.headers,x.rows)+'<h3>Subject analysis</h3>'+table(ah,x.analysis)+'<h3>Grade distribution</h3>'+table(['Grade','Students'],Object.entries(x.distribution))+'<p>Highest mean: '+(x.highest===null?'—':x.highest.toFixed(1)+'%')+' • Lowest mean: '+(x.lowest===null?'—':x.lowest.toFixed(1)+'%')+'</p><p class="muted small">'+esc(note)+'</p>';status.textContent='Merit list generated.';}catch(err){out.innerHTML='';status.textContent=err.message;}};
  $('mrGenerate').onclick=render;
  $('mrExport').onclick=()=>{try{const x=build();downloadCsv('merit-list.csv',x.headers,x.rows);}catch(err){status.textContent=err.message;}};
