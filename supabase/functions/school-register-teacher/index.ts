@@ -28,19 +28,21 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return response({ error: "Invalid JSON request." }, 400); }
   const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const suppliedEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const email = suppliedEmail || `teacher-${crypto.randomUUID()}@school-login.invalid`;
   const password = typeof body.password === "string" ? body.password : "";
   const staffNo = typeof body.staff_no === "string" ? body.staff_no.trim() : "";
   const tscNo = typeof body.tsc_no === "string" ? body.tsc_no.trim() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  let phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  if (phone) { let n = phone.replace(/[^0-9]/g, ""); if (n.startsWith("0") && n.length === 10) n = "254" + n.slice(1); if (n.length === 9 && /^[17]/.test(n)) n = "254" + n; phone = "+" + n; }
   const gender = typeof body.gender === "string" ? body.gender.trim() : "";
   const grade = typeof body.grade === "string" ? body.grade.trim() : "";
   const stream = typeof body.stream === "string" ? body.stream.trim() : "";
   const subjectIds = Array.isArray(body.subject_ids) ? [...new Set(body.subject_ids.filter((v): v is string => typeof v === "string" && v.length > 0))] : (typeof body.subject_id === "string" && body.subject_id ? [body.subject_id] : []);
   const teachingSubjects = Array.isArray(body.teaching_subjects) ? [...new Set(body.teaching_subjects.filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean))] : [];
   const hasAssignment = Boolean(grade || stream || subjectIds.length);
-  if (fullName.length < 2 || fullName.length > 120 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || teachingSubjects.length < 2 || teachingSubjects.length > 30 || (hasAssignment && (!grade || !stream || subjectIds.length < 1 || subjectIds.length > 30))) {
-    return response({ error: "Enter the teacher's name, valid email, temporary password (at least 10 characters), staff number and at least two teaching subjects. If adding an initial class assignment, also provide a grade, stream and subject." }, 400);
+  if (fullName.length < 2 || fullName.length > 120 || (!suppliedEmail && !phone && !tscNo) || (suppliedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suppliedEmail)) || (phone && !/^\+[1-9][0-9]{8,14}$/.test(phone)) || tscNo.length > 40 || password.length < 10 || password.length > 128 || !staffNo || staffNo.length > 40 || teachingSubjects.length < 2 || teachingSubjects.length > 30 || (hasAssignment && (!grade || !stream || subjectIds.length < 1 || subjectIds.length > 30))) {
+    return response({ error: "Enter a name, staff number, password (10–128 characters), at least one valid phone, email or TSC number, and two teaching subjects." }, 400);
   }
   if (gender && !["Female", "Male", "Prefer not to say"].includes(gender)) return response({ error: "Choose a valid gender option." }, 400);
   const { data: school, error: schoolError } = await admin.from("schools").select("id,status,school_level").eq("id", actor.school_id).maybeSingle();
@@ -57,6 +59,14 @@ Deno.serve(async (req) => {
     if (classError || !classRow) return response({ error: "That stream is not registered for the selected grade. Create the class and stream first." }, 400);
     const { data: subjects, error: subjectsError } = await admin.from("subjects").select("id,grade,education_level,pathway,track").eq("school_id", actor.school_id).in("id", subjectIds);
     if (subjectsError || !subjects || subjects.length !== subjectIds.length || subjects.some((subject) => subject.grade !== grade || subject.education_level !== expectedLevel || (expectedLevel === "Senior School" && (!subject.pathway || !subject.track)))) return response({ error: "Choose only subjects registered for this grade and education level in your school. Senior School subjects must include a pathway and track." }, 400);
+  }
+  for (const [column, value] of [["phone", phone], ["tsc_no", tscNo]] as const) {
+    if (!value) continue;
+    const variants = [value, value.toUpperCase(), value.toLowerCase()];
+    if (column === "phone" && value.startsWith("+254")) variants.push("0" + value.slice(4), value.slice(1));
+    const { data: matches, error: lookupError } = await admin.from("profiles").select("id").eq("role", "teacher").in(column, [...new Set(variants)]).limit(1);
+    if (lookupError) return response({ error: "Could not verify teacher login identifier." }, 500);
+    if (matches?.length) return response({ error: "That phone or TSC number is already registered to a teacher." }, 409);
   }
   const { data: existingStaff } = await admin.from("profiles").select("id").eq("school_id", actor.school_id).eq("staff_no", staffNo).maybeSingle();
   if (existingStaff) return response({ error: "That staff number is already registered in this school." }, 409);
