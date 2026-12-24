@@ -2134,10 +2134,16 @@ document.addEventListener('click',async function(e){
  if(count){alert('This stream cannot be deleted yet because it has linked '+linked.filter(x=>x[1]).map(x=>x[1]+' '+x[0]).join(', ')+'. Move or remove those records first.');return}
  if(!confirm('Delete stream '+cls.stream+' in '+cls.grade+'? This cannot be undone.'))return;
  try{
-  const result=await sb.from('school_classes').delete().eq('id',cls.id).eq('school_id',sid());
-  if(result.error)throw result.error;
-  if(typeof loadData==='function')await loadData();
-  if(typeof go==='function')await go(page);else location.reload();
+  deleteBtn.disabled=true;
+  const previousLabel=deleteBtn.textContent;
+  deleteBtn.textContent='Deleting…';
+  try{
+   const result=await sb.from('school_classes').delete().eq('id',cls.id).eq('school_id',sid()).select('id');
+   if(result.error)throw result.error;
+   if(!Array.isArray(result.data)||!result.data.some(row=>String(row.id)===String(cls.id)))throw new Error('No stream was deleted. It may have already been removed or the database did not allow the deletion. Refresh and check the school database settings.');
+   if(typeof loadData==='function')await loadData();
+   if(typeof go==='function')await go(page);else location.reload();
+  }finally{deleteBtn.disabled=false;deleteBtn.textContent=previousLabel}
  }catch(err){alert('Could not delete this stream: '+(err.message||String(err)))}
 });
 
